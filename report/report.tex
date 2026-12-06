@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\setlist{nosep,leftmargin=1.4em}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\VOI}{\mathrm{VOI}}
+\newcommand{\NetVOI}{\mathrm{NetVOI}}
+\newcommand{\EIG}{\mathrm{EIG}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\title{\textbf{Which Medical Test Should Be Ordered Next?}\\[2pt]
+\large Bayesian Sequential Decision-Making for Cost-Aware Medical Diagnosis}
+\author{Tran Thi Tam Phu (240164) \quad CS 314, Fall 2026 --- Final Project}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study sequential medical testing with three possible conditions, five binary tests,
+nonzero test costs, and asymmetric diagnostic losses. After each result, an agent updates
+its Bayesian belief and chooses whether to order another test or diagnose. We compare
+greedy policies that select tests randomly, by expected information gain (EIG), or by
+net value of information (NetVOI), using a shared value-based stopping rule. Since the
+posterior depends only on the observed test outcomes, the problem has 243 belief states;
+we can therefore compute an optimal policy by dynamic programming (DP) and evaluate
+policies exactly. DP achieves expected total loss 7.392, compared with 9.700 for immediate
+diagnosis. Greedy NetVOI reaches 7.419, while EIG reaches 7.729. The results illustrate
+the central distinction of the project: reducing uncertainty is not the same as improving
+a decision, and information is useful only when its expected decision benefit justifies
+its cost.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction and problem setup}
+%=====================================================================
+The provided synthetic environment (\texttt{environment.json}) contains three conditions
+$D_1,D_2,D_3$, with prior $\pi=(0.5,0.3,0.2)$, and five binary tests. Test $T_i$ is positive
+with probability $p_{ij}=P(T_i=1\mid D_j)$ and costs $c_i$. Test outcomes are conditionally
+independent given the true condition, and each test can be ordered at most once. After
+diagnosing $d$ when the true condition is $D_j$, the agent incurs loss $L(d,D_j)$.
+The loss is asymmetric: missing $D_3$ costs 26, whereas diagnosing a $D_1$ patient as
+$D_3$ costs 18. The agent observes test results but does not observe the true condition
+until the episode is evaluated.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccc|lccc}
+\toprule
+ & Cost & $p_{i1}$ & $p_{i2}$ & $p_{i3}$ & & \multicolumn{3}{c}{Diagnostic loss}\\
+\cmidrule(lr){2-5}\cmidrule(lr){7-9}
+Test & $c_i$ & $D_1$ & $D_2$ & $D_3$ & Diagnosis & $D_1$ & $D_2$ & $D_3$\\
+\midrule
+$T_1$ & 1.50 & 0.86 & 0.20 & 0.18 & $d=D_1$ & 0 & 15 & 26\\
+$T_2$ & 2.00 & 0.22 & 0.89 & 0.35 & $d=D_2$ & 12 & 0 & 26\\
+$T_3$ & 4.00 & 0.25 & 0.30 & 0.94 & $d=D_3$ & 18 & 18 & 0\\
+$T_4$ & 0.45 & 0.72 & 0.50 & 0.40 & & & &\\
+$T_5$ & 0.15 & 0.56 & 0.47 & 0.44 & & & &\\
+\bottomrule
+\end{tabular}
+\caption{Test costs and likelihoods, and the asymmetric diagnostic-loss matrix.}
+\label{tab:data}
+\end{table}
+
+A policy $\delta$ chooses either another test or a diagnosis after each observed history.
+We evaluate it by expected total loss,
+\begin{equation}
+\mathcal{L}(\delta)=
+\E\left[\sum_{i\in\text{ordered}}c_i+L(d_\delta,\theta)\right],
+\label{eq:objective}
+\end{equation}
+where the expectation is over the patient's condition $\theta\sim\pi$ and test outcomes.
+Accuracy and testing effort are reported as secondary metrics, not optimized directly.
+Our main question is: how should an agent choose tests sequentially when both test costs
+and asymmetric diagnostic losses matter?
+
+%=====================================================================
+\section{Bayesian decision framework}
+%=====================================================================
+Let $E$ denote the set of observed (test, outcome) pairs, with $E=\emptyset$ initially.
+For a binary outcome $y\in\{0,1\}$, define
+\[
+\ell_{ij}(y)=P(T_i=y\mid D_j)=
+\begin{cases}
+p_{ij}, & y=1,\\
+1-p_{ij}, & y=0.
+\end{cases}
+\]
+Conditional independence gives the posterior belief
+\begin{equation}
+b_E(j)=P(D_j\mid E)=
+\frac{\pi_j\prod_{(i,y)\in E}\ell_{ij}(y)}
+{\sum_k\pi_k\prod_{(i,y)\in E}\ell_{ik}(y)}.
+\label{eq:post}
+\end{equation}
+Thus, we multiply each prior probability by the likelihood of the observed results and
+normalize. For example, observing $T_1+$ gives
+$b_E=(0.8175,0.1141,0.0684)$. The predictive probability of a positive result on an
+unused test is
+\begin{equation}
+P(T_i=1\mid E)=\sum_j b_E(j)p_{ij}.
+\label{eq:pred}
+\end{equation}
+Because the posterior depends on the set of outcomes rather than their order, there are
+only $3^5=243$ possible belief states.
+
+\paragraph{Bayes risk and diagnosis.}
+The posterior expected loss of diagnosis $d$ and the minimum risk of stopping are
+\begin{equation}
+R(d\mid E)=\sum_j L(d,D_j)b_E(j),\qquad
+B(E)=\min_d R(d\mid E),\qquad
+d^*(E)=\argmin_d R(d\mid E).
+\label{eq:risk}
+\end{equation}
+The minimizing diagnosis is the Bayes action. It need not be the most probable condition
+(MAP), because the Bayes action accounts for the consequences of each error. For example,
+at $b=(0.45,0.20,0.35)$ the risks are $(12.1,14.5,11.7)$: MAP selects $D_1$, while the
+Bayes action selects $D_3$. At the prior, the risks are $(9.7,11.2,14.4)$, so immediate
+diagnosis selects $D_1$ with expected loss 9.7.
+
+\paragraph{Information value versus decision value.}
+The expected information gain of test $T_i$ is the expected reduction in posterior entropy:
+\begin{equation}
+\EIG(E,T_i)=H(b_E)-
+\sum_{y\in\{0,1\}}P(T_i=y\mid E)H(b_{E\cup(i,y)}),
+\qquad
+H(b)=-\sum_j b(j)\log_2 b(j).
+\label{eq:eig}
+\end{equation}
+EIG measures uncertainty reduction in bits, without accounting for test costs or diagnostic
+losses. In contrast, the value of information measures the expected reduction in Bayes risk:
+\begin{equation}
+\VOI(E,T_i)=B(E)-\sum_yP(T_i=y\mid E)B(E\cup(i,y)),
+\qquad
+\NetVOI(E,T_i)=\VOI(E,T_i)-c_i.
+\label{eq:voi}
+\end{equation}
+NetVOI therefore compares the expected decision benefit of a test with its price.
+
+\begin{lemma}[Information is not necessarily decision value]
+\label{lem}
+$\EIG(E,T_i)\geq0$ and $\VOI(E,T_i)\geq0$. Moreover, if the optimal diagnosis is
+unchanged under both possible outcomes of a test, then $\VOI(E,T_i)=0$, even when
+$\EIG(E,T_i)>0$.
+\end{lemma}
+The reason is that a test can shift posterior probabilities without changing the action
+that minimizes expected loss. Such a test provides information but no immediate decision
+benefit. At the prior, for example, $T_5$ has positive EIG but zero VOI.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Test & EIG (bits) & VOI & NetVOI & $P(\text{decision changes})$ & $Q^*$\\
+\midrule
+$T_1$ & \textbf{0.353} & 2.760 & \textbf{+1.260} & 0.474 & \textbf{7.392}\\
+$T_2$ & 0.275 & 2.685 & +0.685 & 0.447 & 8.108\\
+$T_3$ & 0.237 & 2.368 & $-1.632$ & 0.403 & 9.766\\
+$T_4$ & 0.055 & 0.570 & +0.120 & 0.410 & 7.710\\
+$T_5$ & 0.008 & 0.000 & $-0.150$ & 0.000 & 7.517\\
+\bottomrule
+\end{tabular}
+\caption{Test values at the prior. $Q^*$ is the optimal expected loss when that test is ordered first.}
+\label{tab:root}
+\end{table}
+
+%=====================================================================
+\section{Sequential testing policies}
+%=====================================================================
+\paragraph{Shared stopping rule.}
+To compare test-selection criteria fairly, all greedy policies use the same stopping rule:
+stop and diagnose when
+\[
+\max_{i\ \mathrm{available}}\NetVOI(E,T_i)\leq0.
+\]
+If at least one test has positive NetVOI, the policy continues. Random selects an available
+test uniformly; EIG selects the test with the largest EIG; NetVOI selects the test with the
+largest NetVOI. Thus, the stopping check and test-selection step have distinct roles:
+NetVOI determines whether any test is worth continuing for, while the selection criterion
+chooses which test to order.
+
+This separation has a subtle consequence for EIG + VOI-stop. A policy may continue because
+one test has positive NetVOI and then select a different test with negative NetVOI if that
+test has the highest EIG. For example, when $c_{T_3}=8$, after observing $T_1-$ the stop
+check finds $\NetVOI(T_2)=+2.15$, so testing continues; EIG then selects $T_3$, whose
+$\NetVOI$ is $-2.50$. We allow this to isolate the effect of the selection criterion.
+Restricting EIG to tests with positive NetVOI would instead create a hybrid selection rule.
+
+\begin{algorithm}[h]
+\caption{Greedy sequential testing with a shared stopping rule}
+\label{alg}
+\begin{algorithmic}[1]
+\State $E\gets\emptyset$
+\Loop
+  \If{no test remains or $\max_i\NetVOI(E,T_i)\leq0$}
+    \State \Return $d^*(E)=\argmin_d R(d\mid E)$
+  \EndIf
+  \State Select a test using Random, $\argmax_i\EIG(E,T_i)$, or $\argmax_i\NetVOI(E,T_i)$
+  \State Observe outcome $y$ and update $E\gets E\cup\{(i,y)\}$
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Fixed-$k$ baselines.}
+We also evaluate policies that order exactly $k$ tests and then diagnose, for $k=1,2,3$.
+These experiments separate the effect of test selection from the stopping decision.
+
+\paragraph{Dynamic programming.}
+Greedy policies look only one step ahead. The optimal policy considers all future tests
+and solves the Bellman equation
+\begin{equation}
+V^*(E)=\min\left\{
+B(E),\
+\min_{i\ \mathrm{available}}\left[
+c_i+\sum_yP(T_i=y\mid E)V^*(E\cup(i,y))
+\right]\right\}.
+\label{eq:bellman}
+\end{equation}
+The first term is the option to diagnose immediately. With only 243 states, memoized
+recursion computes this optimal policy exactly.
+
+%=====================================================================
+\section{Evaluation and results}
+%=====================================================================
+\paragraph{Exact evaluation and simulation.}
+For each policy, we recursively evaluate its decision tree conditional on the true
+condition, then average over the prior. This gives exact expected total loss, accuracy,
+test count, and test cost. We independently validate these values with Monte Carlo
+simulation using $10^5$ patients per policy; all policies are evaluated on the same
+patient conditions. We report simulation means with 95\% confidence intervals.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrr|rr}
+\toprule
+ & \multicolumn{4}{c|}{Exact expectation} & \multicolumn{2}{c}{Monte Carlo ($10^5$)}\\
+Policy & Total loss & Accuracy & \# tests & Test cost & Loss $\pm$ 95\% CI & $z$\\
+\midrule
+Immediate & 9.700 & 0.500 & 0.00 & 0.00 & $9.707\pm0.065$ & +0.22\\
+Random + VOI-stop & 8.986 & 0.748 & 2.59 & 4.37 & $8.996\pm0.053$ & +0.38\\
+EIG + VOI-stop & 7.729 & 0.752 & 1.47 & 3.40 & $7.693\pm0.052$ & -1.37\\
+NetVOI + VOI-stop & 7.419 & 0.750 & 1.47 & 2.45 & $7.413\pm0.057$ & -0.20\\
+\textbf{DP (optimal)} & \textbf{7.392} & \textbf{0.777} & 1.76 & 2.91 & $7.369\pm0.056$ & -0.80\\
+\bottomrule
+\end{tabular}
+\caption{Main comparison under the provided JSON configuration.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{fig1_main_comparison.png}
+\caption{Exact expected total loss (bars) and Monte Carlo estimates (dots), alongside
+diagnostic accuracy. Accuracy is a secondary metric, not the optimization objective.}
+\label{fig:main}
+\end{figure}
+
+DP achieves the lowest expected loss (7.392), but greedy NetVOI is very close (7.419).
+EIG has slightly higher loss (7.729), largely because it spends more on tests (3.40 versus
+2.45) despite similar accuracy. Random testing is less efficient, while immediate diagnosis
+has the highest expected loss. The comparison shows why selecting tests by information
+alone can be wasteful: EIG does not account for whether the information is worth its cost.
+
+\paragraph{Fixed number of tests.}
+Figure~\ref{fig:fixk} shows that accuracy generally increases with the number of tests,
+but expected loss does not. In particular, EIG with $k=3$ has expected loss 11.619,
+worse than immediate diagnosis (9.700), because it orders expensive tests even when
+their decision benefit does not justify the cost. NetVOI performs best among the greedy
+fixed-$k$ rules. The budgeted DP optimum reaches 7.419 with at most two tests; allowing
+more tests improves it only slightly.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{fig3_fixed_k.png}
+\caption{Expected loss and accuracy under fixed test budgets. DP uses at most $k$ tests.}
+\label{fig:fixk}
+\end{figure}
+
+\paragraph{Why DP slightly outperforms greedy NetVOI.}
+The policies differ after the history $\{T_1-,T_2-\}$, reached with probability 0.188.
+At this state, every single remaining test has negative NetVOI, so the greedy policy stops.
+DP nevertheless orders the inexpensive $T_4$, because a positive result can make the
+more discriminative $T_3$ worthwhile afterward. This is a two-step benefit that one-step
+NetVOI cannot see. The resulting regret of greedy NetVOI is only 0.027.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{fig8_policy_trees.png}
+\caption{Greedy NetVOI (left) and optimal DP (right). DP continues with $T_4$ after
+$\{T_1-,T_2-\}$ because it can enable a valuable subsequent test.}
+\label{fig:trees}
+\end{figure}
+
+\paragraph{Cost sensitivity.}
+Figure~\ref{fig:costs} varies all test costs together and varies the cost of $T_3$ separately.
+As costs increase, the value of testing falls and policies eventually stop testing. When
+only $c_{T_3}$ increases, EIG continues to select $T_3$ based on its information content,
+whereas DP increasingly avoids it. This illustrates the limitation of a cost-blind
+selection criterion and the advantage of decision-aware test selection.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{cost_sensitivity.png}
+\caption{Cost sensitivity: top, all test costs scaled together; bottom, only the cost of
+$T_3$ changes. The dotted vertical lines indicate the original JSON settings.}
+\label{fig:costs}
+\end{figure}
+
+%=====================================================================
+\section{Discussion and conclusion}
+%=====================================================================
+The main result is that a useful test is not simply the one that reduces uncertainty most.
+It is the test whose expected improvement in diagnosis justifies its cost. EIG measures
+information gain, while VOI measures the expected reduction in Bayes risk; subtracting
+the test cost gives a decision-relevant selection criterion. The lemma formalizes one
+important distinction: a test can have positive EIG but zero VOI if it cannot change the
+optimal diagnosis.
+
+The results also show the trade-off between greedy and optimal planning. NetVOI is
+nearly optimal in this environment, but its one-step stopping rule misses a test sequence
+whose value appears only after a second test. DP captures this future value and achieves
+the lowest expected loss. More testing is not automatically better: fixed-$k$ experiments
+show that accuracy can rise while total loss increases.
+
+A limitation is that the model assumes one condition per patient, conditionally independent
+tests, and known priors, likelihoods, costs, and losses. If test reliability or the prior is
+misspecified, the computed value of information may be misleading. In addition, the
+objective averages loss over the prior, so it does not guarantee the lowest loss for every
+condition separately. The per-condition results are provided in the appendix.
+
+\paragraph{Conclusion.}
+For sequential diagnosis with asymmetric losses and priced tests, the central question is
+not ``Which test is most informative?'' but ``Which test can improve the decision enough
+to justify its cost?'' In this environment, greedy NetVOI comes within 0.027 expected-loss
+units of the DP optimum. The remaining gap is due to the value of future test sequences
+that a one-step greedy rule cannot anticipate.
+
+\begin{thebibliography}{9}\small
+\bibitem{guan} H. Guan and C. Baral. A Bayesian approach for medical inquiry and disease inference in automated differential diagnosis. arXiv:2110.08393v2, 2021.
+\bibitem{nguyen} Q. M. Nguyen. \emph{Experimental Design for Scientific Discovery}. PhD dissertation, Washington University in St. Louis, 2024.
+\bibitem{gupta} T. Gupta. \emph{Learning Bayesian Experimental Design Policies Efficiently}. PhD thesis, Carnegie Mellon University, 2026.
+\bibitem{lecture} CS 314 lecture slides, ``Experimental design'', Fall 2026.
+\bibitem{howard} R. A. Howard. Information value theory. \emph{IEEE Trans. Systems Science and Cybernetics}, 2(1):22--26, 1966.
+\bibitem{lindley} D. V. Lindley. On a measure of the information provided by an experiment. \emph{Ann. Math. Statist.}, 27(4):986--1005, 1956.
+\bibitem{berger} J. O. Berger. \emph{Statistical Decision Theory and Bayesian Analysis}, 2nd ed. Springer, 1985.
+\bibitem{bellman} R. Bellman. \emph{Dynamic Programming}. Princeton University Press, 1957.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Additional results}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{fig2_per_condition.png}
+\caption{Expected total loss conditional on the true condition. The population-averaged
+objective can favor a policy that performs less well for a less common condition.}
+\label{fig:percond}
+\end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig9_exact_vs_mc.png}
+\caption{Monte Carlo validation: running means approach the exact values, and the
+standardized errors for the evaluated policies remain within the 95\% range.}
+\label{fig:mc}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,9 @@
+policy,diagnosis_rule,total_loss,accuracy,misdiag_loss,n_tests
+Immediate,bayes,9.7,0.5,9.7,0.0
+Immediate (MAP),map,9.7,0.5,9.7,0.0
+EIG + VOI-stop,bayes,7.72884,0.75216,4.33284,1.474
+EIG + VOI-stop (MAP),map,7.72884,0.75216,4.33284,1.474
+NetVOI + VOI-stop,bayes,7.4192,0.7502,4.9712,1.474
+NetVOI + VOI-stop (MAP),map,7.4192,0.7502,4.9712,1.474
+DP (optimal),bayes,7.392314,0.777126,4.479286,1.756752
+DP (optimal) (MAP),map,7.392314,0.777126,4.479286,1.756752

@@ -1,0 +1,25 @@
+policy,k,total_loss,accuracy,test_cost,misdiag_loss
+Random exactly k,0,9.7,0.5,0.0,9.7
+Random exactly k,1,9.6434,0.58,1.62,8.0234
+Random exactly k,2,9.831784,0.640696,3.24,6.591784
+Random exactly k,3,10.243709,0.703945,4.86,5.383709
+Random exactly k,4,10.980852,0.750904,6.48,4.500852
+Random exactly k,5,12.073665,0.779392,8.1,3.973665
+EIG exactly k,0,9.7,0.5,0.0,9.7
+EIG exactly k,1,8.44,0.67,1.5,6.94
+EIG exactly k,2,8.78084,0.75216,4.448,4.33284
+EIG exactly k,3,11.61864,0.77463,7.5,4.11864
+EIG exactly k,4,11.951924,0.78217,7.95,4.001924
+EIG exactly k,5,12.073665,0.779392,8.1,3.973665
+NetVOI exactly k,0,9.7,0.5,0.0,9.7
+NetVOI exactly k,1,8.44,0.67,1.5,6.94
+NetVOI exactly k,2,7.4981,0.7502,2.5269,4.9712
+NetVOI exactly k,3,7.8059,0.7502,2.8347,4.9712
+NetVOI exactly k,4,8.941996,0.77053,4.419102,4.522893
+NetVOI exactly k,5,12.073665,0.779392,8.1,3.973665
+DP at most k,0,9.7,0.5,0.0,9.7
+DP at most k,1,8.44,0.67,1.5,6.94
+DP at most k,2,7.4192,0.7502,2.448,4.9712
+DP at most k,3,7.4192,0.7502,2.448,4.9712
+DP at most k,4,7.392314,0.777126,2.913028,4.479286
+DP at most k,5,7.392314,0.777126,2.913028,4.479286

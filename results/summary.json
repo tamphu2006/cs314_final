@@ -1,0 +1,883 @@
+{
+  "E1": {
+    "Immediate": {
+      "exact_total_loss": 9.700000000000001,
+      "exact_accuracy": 0.5,
+      "exact_n_tests": 0.0,
+      "exact_test_cost": 0.0,
+      "mc_total_loss": 9.7071,
+      "mc_loss_ci95": 0.06466984231846011,
+      "z_mc_vs_exact": 0.2151853089647407
+    },
+    "Random + VOI-stop": {
+      "exact_total_loss": 8.985739197783333,
+      "exact_accuracy": 0.7479346344666666,
+      "exact_n_tests": 2.5880492965000004,
+      "exact_test_cost": 4.368843711416667,
+      "mc_total_loss": 8.9961635,
+      "mc_loss_ci95": 0.053274568083813,
+      "z_mc_vs_exact": 0.38351568261468477
+    },
+    "EIG + VOI-stop": {
+      "exact_total_loss": 7.72884,
+      "exact_accuracy": 0.7521599999999999,
+      "exact_n_tests": 1.4740000000000002,
+      "exact_test_cost": 3.396,
+      "mc_total_loss": 7.69277,
+      "mc_loss_ci95": 0.051629400038599685,
+      "z_mc_vs_exact": -1.3693205798855668
+    },
+    "NetVOI + VOI-stop": {
+      "exact_total_loss": 7.4192,
+      "exact_accuracy": 0.7502000000000001,
+      "exact_n_tests": 1.4740000000000002,
+      "exact_test_cost": 2.448,
+      "mc_total_loss": 7.41331,
+      "mc_loss_ci95": 0.05705242598484634,
+      "z_mc_vs_exact": -0.20234722364069505
+    },
+    "DP (optimal)": {
+      "exact_total_loss": 7.3923144,
+      "exact_accuracy": 0.7771256,
+      "exact_n_tests": 1.756752,
+      "exact_test_cost": 2.9130279999999997,
+      "mc_total_loss": 7.369263,
+      "mc_loss_ci95": 0.05613503181411111,
+      "z_mc_vs_exact": -0.8048582594486471
+    },
+    "Random (k=1)": {
+      "exact_total_loss": 9.643400000000002,
+      "exact_accuracy": 0.58,
+      "exact_n_tests": 1.0,
+      "exact_test_cost": 1.62,
+      "mc_total_loss": 9.602373,
+      "mc_loss_ci95": 0.06257456444276141,
+      "z_mc_vs_exact": -1.2850735872649772
+    },
+    "EIG (k=1)": {
+      "exact_total_loss": 8.44,
+      "exact_accuracy": 0.67,
+      "exact_n_tests": 1.0,
+      "exact_test_cost": 1.5,
+      "mc_total_loss": 8.45388,
+      "mc_loss_ci95": 0.06526788870716695,
+      "z_mc_vs_exact": 0.4168175275602771
+    },
+    "NetVOI (k=1)": {
+      "exact_total_loss": 8.44,
+      "exact_accuracy": 0.67,
+      "exact_n_tests": 1.0,
+      "exact_test_cost": 1.5,
+      "mc_total_loss": 8.45388,
+      "mc_loss_ci95": 0.06526788870716695,
+      "z_mc_vs_exact": 0.4168175275602771
+    },
+    "Random (k=2)": {
+      "exact_total_loss": 9.831784,
+      "exact_accuracy": 0.6406959999999999,
+      "exact_n_tests": 2.0,
+      "exact_test_cost": 3.2400000000000007,
+      "mc_total_loss": 9.8712075,
+      "mc_loss_ci95": 0.05790008023411903,
+      "z_mc_vs_exact": 1.3345415012821762
+    },
+    "EIG (k=2)": {
+      "exact_total_loss": 8.78084,
+      "exact_accuracy": 0.7521599999999999,
+      "exact_n_tests": 2.0,
+      "exact_test_cost": 4.448,
+      "mc_total_loss": 8.78917,
+      "mc_loss_ci95": 0.05012228741303186,
+      "z_mc_vs_exact": 0.3257393236158781
+    },
+    "NetVOI (k=2)": {
+      "exact_total_loss": 7.498100000000001,
+      "exact_accuracy": 0.7502000000000001,
+      "exact_n_tests": 2.0,
+      "exact_test_cost": 2.5269,
+      "mc_total_loss": 7.539774499999999,
+      "mc_loss_ci95": 0.05714048228334384,
+      "z_mc_vs_exact": 1.4294947598614605
+    },
+    "Random (k=3)": {
+      "exact_total_loss": 10.2437089,
+      "exact_accuracy": 0.7039451,
+      "exact_n_tests": 3.0000000000000004,
+      "exact_test_cost": 4.86,
+      "mc_total_loss": 10.2206265,
+      "mc_loss_ci95": 0.05440172016123606,
+      "z_mc_vs_exact": -0.8316189978168467
+    },
+    "EIG (k=3)": {
+      "exact_total_loss": 11.618640000000001,
+      "exact_accuracy": 0.7746299999999999,
+      "exact_n_tests": 3.0,
+      "exact_test_cost": 7.5,
+      "mc_total_loss": 11.63697,
+      "mc_loss_ci95": 0.049050266054395116,
+      "z_mc_vs_exact": 0.7324486264795407
+    },
+    "NetVOI (k=3)": {
+      "exact_total_loss": 7.8059,
+      "exact_accuracy": 0.7502000000000001,
+      "exact_n_tests": 3.0,
+      "exact_test_cost": 2.8346999999999998,
+      "mc_total_loss": 7.833609,
+      "mc_loss_ci95": 0.056714186086288546,
+      "z_mc_vs_exact": 0.9576023874762024
+    }
+  },
+  "E1_per_condition": [
+    {
+      "policy": "Immediate",
+      "true_condition": "D1",
+      "total_loss": 0.0,
+      "accuracy": 1.0,
+      "n_tests": 0.0,
+      "test_cost": 0.0,
+      "misdiag_loss": 0.0
+    },
+    {
+      "policy": "Immediate",
+      "true_condition": "D2",
+      "total_loss": 15.0,
+      "accuracy": 0.0,
+      "n_tests": 0.0,
+      "test_cost": 0.0,
+      "misdiag_loss": 15.0
+    },
+    {
+      "policy": "Immediate",
+      "true_condition": "D3",
+      "total_loss": 26.0,
+      "accuracy": 0.0,
+      "n_tests": 0.0,
+      "test_cost": 0.0,
+      "misdiag_loss": 26.0
+    },
+    {
+      "policy": "Random + VOI-stop",
+      "true_condition": "D1",
+      "total_loss": 6.703721601000001,
+      "accuracy": 0.816016104,
+      "n_tests": 2.485784566666667,
+      "test_cost": 4.141402145000001,
+      "misdiag_loss": 2.5623194560000004
+    },
+    {
+      "policy": "Random + VOI-stop",
+      "true_condition": "D2",
+      "total_loss": 9.129583829166666,
+      "accuracy": 0.71189585,
+      "n_tests": 2.569833875,
+      "test_cost": 4.392786254166667,
+      "misdiag_loss": 4.736797575
+    },
+    {
+      "policy": "Random + VOI-stop",
+      "true_condition": "D3",
+      "total_loss": 14.475016242666667,
+      "accuracy": 0.6317891373333334,
+      "n_tests": 2.8710342533333337,
+      "test_cost": 4.901533813333334,
+      "misdiag_loss": 9.573482429333334
+    },
+    {
+      "policy": "EIG + VOI-stop",
+      "true_condition": "D1",
+      "total_loss": 3.95,
+      "accuracy": 0.86,
+      "n_tests": 1.1400000000000001,
+      "test_cost": 2.06,
+      "misdiag_loss": 1.8900000000000001
+    },
+    {
+      "policy": "EIG + VOI-stop",
+      "true_condition": "D2",
+      "total_loss": 12.02,
+      "accuracy": 0.5599999999999999,
+      "n_tests": 1.8,
+      "test_cost": 4.7,
+      "misdiag_loss": 7.319999999999999
+    },
+    {
+      "policy": "EIG + VOI-stop",
+      "true_condition": "D3",
+      "total_loss": 10.7392,
+      "accuracy": 0.7708,
+      "n_tests": 1.82,
+      "test_cost": 4.78,
+      "misdiag_loss": 5.959200000000001
+    },
+    {
+      "policy": "NetVOI + VOI-stop",
+      "true_condition": "D1",
+      "total_loss": 4.1152,
+      "accuracy": 0.86,
+      "n_tests": 1.1400000000000001,
+      "test_cost": 1.78,
+      "misdiag_loss": 2.3352000000000004
+    },
+    {
+      "policy": "NetVOI + VOI-stop",
+      "true_condition": "D2",
+      "total_loss": 7.683999999999999,
+      "accuracy": 0.7120000000000001,
+      "n_tests": 1.8,
+      "test_cost": 3.1,
+      "misdiag_loss": 4.584
+    },
+    {
+      "policy": "NetVOI + VOI-stop",
+      "true_condition": "D3",
+      "total_loss": 15.282,
+      "accuracy": 0.533,
+      "n_tests": 1.82,
+      "test_cost": 3.14,
+      "misdiag_loss": 12.142
+    },
+    {
+      "policy": "DP (optimal)",
+      "true_condition": "D1",
+      "total_loss": 3.417412,
+      "accuracy": 0.918968,
+      "n_tests": 1.3278240000000001,
+      "test_cost": 2.143636,
+      "misdiag_loss": 1.2737760000000002
+    },
+    {
+      "policy": "DP (optimal)",
+      "true_condition": "D2",
+      "total_loss": 7.8072,
+      "accuracy": 0.7120000000000001,
+      "n_tests": 1.932,
+      "test_cost": 3.3156,
+      "misdiag_loss": 4.4916
+    },
+    {
+      "policy": "DP (optimal)",
+      "true_condition": "D3",
+      "total_loss": 16.707242,
+      "accuracy": 0.520208,
+      "n_tests": 2.5662000000000003,
+      "test_cost": 4.2326500000000005,
+      "misdiag_loss": 12.474592
+    }
+  ],
+  "E2": {
+    "curves": {
+      "Random": [
+        9.700000000000001,
+        9.643400000000002,
+        9.831784,
+        10.2437089,
+        10.980852092000001,
+        12.073664896
+      ],
+      "EIG": [
+        9.700000000000001,
+        8.44,
+        8.78084,
+        11.618640000000001,
+        11.951924,
+        12.073664896
+      ],
+      "NetVOI": [
+        9.700000000000001,
+        8.44,
+        7.498100000000001,
+        7.8059,
+        8.94199584,
+        12.073664896
+      ],
+      "DP": [
+        9.700000000000001,
+        8.44,
+        7.4192,
+        7.4192,
+        7.3923144,
+        7.3923144
+      ]
+    },
+    "accuracy": {
+      "Random": [
+        0.5,
+        0.58,
+        0.6406959999999999,
+        0.7039451,
+        0.750903528,
+        0.7793919840000001
+      ],
+      "EIG": [
+        0.5,
+        0.67,
+        0.7521599999999999,
+        0.7746299999999999,
+        0.78217,
+        0.7793919840000001
+      ],
+      "NetVOI": [
+        0.5,
+        0.67,
+        0.7502000000000001,
+        0.7502000000000001,
+        0.7705297600000001,
+        0.779391984
+      ],
+      "DP": [
+        0.5,
+        0.67,
+        0.7502000000000001,
+        0.7502000000000001,
+        0.7771256,
+        0.7771256
+      ]
+    },
+    "voi_stop_refs": {
+      "EIG + VOI-stop": 7.72884,
+      "NetVOI + VOI-stop": 7.4192,
+      "DP": 7.3923144
+    }
+  },
+  "E3": {
+    "default": [
+      {
+        "policy": "Immediate",
+        "diagnosis_rule": "bayes",
+        "total_loss": 9.700000000000001,
+        "accuracy": 0.5,
+        "misdiag_loss": 9.700000000000001,
+        "n_tests": 0.0
+      },
+      {
+        "policy": "Immediate (MAP)",
+        "diagnosis_rule": "map",
+        "total_loss": 9.700000000000001,
+        "accuracy": 0.5,
+        "misdiag_loss": 9.700000000000001,
+        "n_tests": 0.0
+      },
+      {
+        "policy": "EIG + VOI-stop",
+        "diagnosis_rule": "bayes",
+        "total_loss": 7.72884,
+        "accuracy": 0.7521599999999999,
+        "misdiag_loss": 4.33284,
+        "n_tests": 1.4740000000000002
+      },
+      {
+        "policy": "EIG + VOI-stop (MAP)",
+        "diagnosis_rule": "map",
+        "total_loss": 7.72884,
+        "accuracy": 0.7521599999999999,
+        "misdiag_loss": 4.33284,
+        "n_tests": 1.4740000000000002
+      },
+      {
+        "policy": "NetVOI + VOI-stop",
+        "diagnosis_rule": "bayes",
+        "total_loss": 7.4192,
+        "accuracy": 0.7502000000000001,
+        "misdiag_loss": 4.9712000000000005,
+        "n_tests": 1.4740000000000002
+      },
+      {
+        "policy": "NetVOI + VOI-stop (MAP)",
+        "diagnosis_rule": "map",
+        "total_loss": 7.4192,
+        "accuracy": 0.7502000000000001,
+        "misdiag_loss": 4.9712000000000005,
+        "n_tests": 1.4740000000000002
+      },
+      {
+        "policy": "DP (optimal)",
+        "diagnosis_rule": "bayes",
+        "total_loss": 7.3923144,
+        "accuracy": 0.7771256,
+        "misdiag_loss": 4.4792864,
+        "n_tests": 1.756752
+      },
+      {
+        "policy": "DP (optimal) (MAP)",
+        "diagnosis_rule": "map",
+        "total_loss": 7.3923144,
+        "accuracy": 0.7771256,
+        "misdiag_loss": 4.4792864,
+        "n_tests": 1.756752
+      }
+    ],
+    "simplex_disagreement_frac": 0.107232,
+    "gamma2": {
+      "gamma": 2.0,
+      "DP, Bayes loss": 8.92068,
+      "DP, MAP loss": 8.92068,
+      "EIG k=1, Bayes loss": 9.852,
+      "EIG k=1, MAP loss": 13.64,
+      "Immediate, Bayes loss": 14.4,
+      "Immediate, MAP loss": 14.9,
+      "DP, Bayes acc": 0.7521599999999999,
+      "DP, MAP acc": 0.7521599999999999,
+      "EIG k=1, Bayes acc": 0.594,
+      "EIG k=1, MAP acc": 0.67,
+      "Immediate, Bayes acc": 0.2,
+      "Immediate, MAP acc": 0.5
+    }
+  },
+  "E4": {
+    "cost_scale": {
+      "x": [
+        0.0,
+        0.05,
+        0.1,
+        0.15000000000000002,
+        0.2,
+        0.25,
+        0.30000000000000004,
+        0.35000000000000003,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6000000000000001,
+        0.65,
+        0.7000000000000001,
+        0.75,
+        0.8,
+        0.8500000000000001,
+        0.9,
+        0.9500000000000001,
+        1.0,
+        1.05,
+        1.1,
+        1.1500000000000001,
+        1.2000000000000002,
+        1.25,
+        1.3,
+        1.35,
+        1.4000000000000001,
+        1.4500000000000002,
+        1.5,
+        1.55,
+        1.6,
+        1.6500000000000001,
+        1.7000000000000002,
+        1.75,
+        1.8,
+        1.85,
+        1.9000000000000001,
+        1.9500000000000002,
+        2.0,
+        2.0500000000000003,
+        2.1,
+        2.15,
+        2.2,
+        2.25,
+        2.3000000000000003,
+        2.35,
+        2.4000000000000004,
+        2.45,
+        2.5,
+        2.5500000000000003,
+        2.6,
+        2.6500000000000004,
+        2.7,
+        2.75,
+        2.8000000000000003,
+        2.85,
+        2.9000000000000004,
+        2.95,
+        3.0
+      ],
+      "frac_netvoi_optimal": 0.6065573770491803,
+      "frac_eig_optimal": 0.36065573770491804,
+      "max_regret": {
+        "Immediate": 5.726335104,
+        "Random": 2.0298632250066664,
+        "EIG": 1.0680399999999999,
+        "NetVOI": 0.20000000000000107
+      },
+      "immediate_optimal_from": 1.9500000000000002
+    },
+    "prior_D3": {
+      "x": [
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12000000000000001,
+        0.13999999999999999,
+        0.16,
+        0.18,
+        0.19999999999999998,
+        0.22,
+        0.24,
+        0.26,
+        0.28,
+        0.30000000000000004,
+        0.32,
+        0.34,
+        0.36000000000000004,
+        0.38,
+        0.4,
+        0.42000000000000004,
+        0.44,
+        0.46,
+        0.48000000000000004,
+        0.5,
+        0.52,
+        0.54,
+        0.56,
+        0.5800000000000001,
+        0.6,
+        0.62,
+        0.64,
+        0.66,
+        0.68,
+        0.7000000000000001,
+        0.7200000000000001,
+        0.74,
+        0.76,
+        0.78,
+        0.8
+      ],
+      "frac_netvoi_optimal": 0.525,
+      "frac_eig_optimal": 0.4,
+      "max_regret": {
+        "Immediate": 3.964606,
+        "Random": 1.8374295814925006,
+        "EIG": 1.1675950000000013,
+        "NetVOI": 0.6875849999999994
+      },
+      "immediate_optimal_from": 0.7000000000000001
+    },
+    "cost_T3": {
+      "x": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0,
+        1.2000000000000002,
+        1.4000000000000001,
+        1.6,
+        1.8,
+        2.0,
+        2.2,
+        2.4000000000000004,
+        2.6,
+        2.8000000000000003,
+        3.0,
+        3.2,
+        3.4000000000000004,
+        3.6,
+        3.8000000000000003,
+        4.0,
+        4.2,
+        4.4,
+        4.6000000000000005,
+        4.800000000000001,
+        5.0,
+        5.2,
+        5.4,
+        5.6000000000000005,
+        5.800000000000001,
+        6.0,
+        6.2,
+        6.4,
+        6.6000000000000005,
+        6.800000000000001,
+        7.0,
+        7.2,
+        7.4,
+        7.6000000000000005,
+        7.800000000000001,
+        8.0
+      ],
+      "frac_netvoi_optimal": 0.6829268292682927,
+      "frac_eig_optimal": 0.36585365853658536,
+      "max_regret": {
+        "Immediate": 3.934114000000001,
+        "Random": 3.5292196364500015,
+        "EIG": 2.2056400000000007,
+        "NetVOI": 0.5259999999999989
+      },
+      "immediate_optimal_from": null
+    }
+  },
+  "E5": {
+    "root": [
+      {
+        "test": "T1",
+        "cost": 1.5,
+        "EIG_bits": 0.35333535288326867,
+        "VOI": 2.76,
+        "NetVOI": 1.2599999999999998,
+        "P_decision_changes": 0.474,
+        "Q_star": 7.3923144
+      },
+      {
+        "test": "T2",
+        "cost": 2.0,
+        "EIG_bits": 0.2750075425479117,
+        "VOI": 2.6850000000000014,
+        "NetVOI": 0.6850000000000014,
+        "P_decision_changes": 0.447,
+        "Q_star": 8.1080144
+      },
+      {
+        "test": "T3",
+        "cost": 4.0,
+        "EIG_bits": 0.2371631379405581,
+        "VOI": 2.368000000000001,
+        "NetVOI": -1.6319999999999988,
+        "P_decision_changes": 0.40299999999999997,
+        "Q_star": 9.765886
+      },
+      {
+        "test": "T4",
+        "cost": 0.45,
+        "EIG_bits": 0.05458494458682506,
+        "VOI": 0.5700000000000021,
+        "NetVOI": 0.12000000000000205,
+        "P_decision_changes": 0.41000000000000003,
+        "Q_star": 7.709800400000001
+      },
+      {
+        "test": "T5",
+        "cost": 0.15,
+        "EIG_bits": 0.00783452935528306,
+        "VOI": 1.7763568394002505e-15,
+        "NetVOI": -0.14999999999999822,
+        "P_decision_changes": 0.0,
+        "Q_star": 7.516611855999999
+      }
+    ],
+    "n_pairs": 405,
+    "frac_voi_zero": 0.49135802469135803,
+    "frac_voi_zero_given_eig_gt_0.05": 0.32954545454545453,
+    "spearman_eig_voi": 0.7257154779517361,
+    "prob_eig_and_netvoi_pick_differently": 0.47400000000000003
+  },
+  "E6": {
+    "disagreements": [
+      {
+        "on": "DP path",
+        "state": "{T1-, T2-}",
+        "P_reach": 0.18760000000000004,
+        "belief": "(0.291, 0.141, 0.568)",
+        "B_stop_now": 7.77185501066098,
+        "DP_action": "test T4",
+        "NetVOI_action": "diagnose D3",
+        "NetVOI_T3": -0.6618123667377409,
+        "NetVOI_T4": -0.4500000000000018,
+        "NetVOI_T5": -0.15,
+        "Qstar_T3": 8.43366737739872,
+        "Qstar_T4": 7.62854157782516,
+        "Qstar_T5": 7.641534413646054
+      },
+      {
+        "on": "NetVOI path",
+        "state": "{T1-, T2-}",
+        "P_reach": 0.18760000000000004,
+        "belief": "(0.291, 0.141, 0.568)",
+        "B_stop_now": 7.77185501066098,
+        "DP_action": "test T4",
+        "NetVOI_action": "diagnose D3",
+        "NetVOI_T3": -0.6618123667377409,
+        "NetVOI_T4": -0.4500000000000018,
+        "NetVOI_T5": -0.15,
+        "Qstar_T3": 8.43366737739872,
+        "Qstar_T4": 7.62854157782516,
+        "Qstar_T5": 7.641534413646054
+      }
+    ],
+    "best_nonadaptive": [
+      {
+        "set": "{T1}",
+        "size": 1,
+        "expected_loss": 8.440000000000001
+      },
+      {
+        "set": "{T1,T2}",
+        "size": 2,
+        "expected_loss": 8.4712
+      },
+      {
+        "set": "{T1,T5}",
+        "size": 2,
+        "expected_loss": 8.59
+      },
+      {
+        "set": "{T1,T4}",
+        "size": 2,
+        "expected_loss": 8.609200000000001
+      },
+      {
+        "set": "{T1,T2,T5}",
+        "size": 3,
+        "expected_loss": 8.6212
+      }
+    ],
+    "dp": 7.3923144,
+    "value_of_adaptivity": 1.0476856000000012,
+    "netvoi_regret": 0.026885599999999954,
+    "dp_states": 243
+  },
+  "E7": {
+    "max_abs_z": 1.4294947598614605,
+    "n_policies": 14,
+    "frac_within_1.96": 1.0
+  },
+  "E8": {
+    "best_eps": {
+      "eps_bits": 0.31622776601683794,
+      "total_loss": 7.72884,
+      "n_tests": 1.4740000000000002,
+      "accuracy": 0.7521599999999999
+    },
+    "refs": {
+      "EIG + VOI-stop": 7.72884,
+      "NetVOI + VOI-stop": 7.4192,
+      "DP": 7.3923144
+    }
+  },
+  "E9": {
+    "a": [
+      {
+        "lambda": 0.5,
+        "DP": 10.98537565,
+        "NetVOI": 10.88055,
+        "EIG": 11.435960000000001,
+        "Immediate": 9.700000000000001,
+        "DP, correct model": 9.700000000000001
+      },
+      {
+        "lambda": 1.0,
+        "DP": 7.3923144,
+        "NetVOI": 7.4192,
+        "EIG": 7.72884,
+        "Immediate": 9.700000000000001,
+        "DP, correct model": 7.3923144
+      }
+    ],
+    "b_endpoints": [
+      {
+        "true_prior_D3": 0.05,
+        "DP": 5.645765474999999,
+        "NetVOI": 5.944924999999999,
+        "EIG": 7.164397499999999,
+        "Immediate": 6.643749999999999,
+        "DP, correct model": 4.86625
+      },
+      {
+        "true_prior_D3": 0.6,
+        "DP": 12.0497782,
+        "NetVOI": 11.3506,
+        "EIG": 9.23402,
+        "Immediate": 17.849999999999998,
+        "DP, correct model": 6.6842999999999995
+      }
+    ],
+    "c": [
+      {
+        "n_per_condition": 3,
+        "DP mean": 9.550628227,
+        "DP p10": 8.3646974,
+        "DP p90": 10.964612998,
+        "NetVOI mean": 9.6290284374,
+        "NetVOI p10": 8.3725,
+        "NetVOI p90": 11.095,
+        "EIG mean": 9.378249675320001,
+        "EIG p10": 7.72668681,
+        "EIG p90": 11.60078
+      },
+      {
+        "n_per_condition": 5,
+        "DP mean": 9.16633398808,
+        "DP p10": 8.0399944704,
+        "DP p90": 10.351800550000004,
+        "NetVOI mean": 9.068751936480002,
+        "NetVOI p10": 7.7132109584,
+        "NetVOI p90": 10.152031850000004,
+        "EIG mean": 9.309454489740002,
+        "EIG p10": 7.5309404,
+        "EIG p90": 11.787891817800002
+      },
+      {
+        "n_per_condition": 10,
+        "DP mean": 8.457537303499999,
+        "DP p10": 7.4192,
+        "DP p90": 9.587616800000001,
+        "NetVOI mean": 8.54198472124,
+        "NetVOI p10": 7.4192,
+        "NetVOI p90": 9.83722223,
+        "EIG mean": 8.53580784476,
+        "EIG p10": 7.4192,
+        "EIG p90": 10.362844950000001
+      },
+      {
+        "n_per_condition": 20,
+        "DP mean": 8.04782361432,
+        "DP p10": 7.4192,
+        "DP p90": 8.900540000000001,
+        "NetVOI mean": 8.045643039480002,
+        "NetVOI p10": 7.4192,
+        "NetVOI p90": 9.015,
+        "EIG mean": 8.262604132240002,
+        "EIG p10": 7.4192,
+        "EIG p90": 9.8345
+      },
+      {
+        "n_per_condition": 50,
+        "DP mean": 7.6217959122400005,
+        "DP p10": 7.3923144,
+        "DP p90": 7.9733850224,
+        "NetVOI mean": 7.631933546000003,
+        "NetVOI p10": 7.4192,
+        "NetVOI p90": 8.1349,
+        "EIG mean": 8.025302625440002,
+        "EIG p10": 7.4192,
+        "EIG p90": 9.366514100000002
+      },
+      {
+        "n_per_condition": 100,
+        "DP mean": 7.525396640360002,
+        "DP p10": 7.3923144,
+        "DP p90": 7.779572212000001,
+        "NetVOI mean": 7.555869280000003,
+        "NetVOI p10": 7.4192,
+        "NetVOI p90": 7.72884,
+        "EIG mean": 7.919728084440001,
+        "EIG p10": 7.4192,
+        "EIG p90": 9.235556
+      },
+      {
+        "n_per_condition": 300,
+        "DP mean": 7.410976108640003,
+        "DP p10": 7.3923144,
+        "DP p90": 7.4192,
+        "NetVOI mean": 7.445578680000003,
+        "NetVOI p10": 7.4192,
+        "NetVOI p90": 7.543356,
+        "EIG mean": 7.766147903440001,
+        "EIG p10": 7.543356,
+        "EIG p90": 7.72884
+      },
+      {
+        "n_per_condition": 1000,
+        "DP mean": 7.397885044800002,
+        "DP p10": 7.3923144,
+        "DP p90": 7.4192,
+        "NetVOI mean": 7.420441560000004,
+        "NetVOI p10": 7.4192,
+        "NetVOI p90": 7.4192,
+        "EIG mean": 7.7257436,
+        "EIG p10": 7.72884,
+        "EIG p90": 7.72884
+      }
+    ],
+    "optimal": 7.3923144
+  }
+}

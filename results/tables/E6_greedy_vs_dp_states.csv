@@ -1,0 +1,3 @@
+on,state,P_reach,belief,B_stop_now,DP_action,NetVOI_action,NetVOI_T3,NetVOI_T4,NetVOI_T5,Qstar_T3,Qstar_T4,Qstar_T5
+DP path,"{T1-, T2-}",0.1876,"(0.291, 0.141, 0.568)",7.771855,test T4,diagnose D3,-0.661812,-0.45,-0.15,8.433667,7.628542,7.641534
+NetVOI path,"{T1-, T2-}",0.1876,"(0.291, 0.141, 0.568)",7.771855,test T4,diagnose D3,-0.661812,-0.45,-0.15,8.433667,7.628542,7.641534

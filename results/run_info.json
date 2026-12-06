@@ -1,0 +1,101 @@
+{
+  "config_file": "environment.json",
+  "config_sha256": "8e1e9eaef0d332f8194aed227ab57a89bd1b5380e09be59d51128e44da46ea9f",
+  "mc_patients_per_seed": 20000,
+  "mc_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "seed_scheme": "patients: random.Random(seed); env: DiagnosticEnv(seed=seed+10000); random policy: random.Random(seed+20000)",
+  "E9c_replicates": 100,
+  "quick": false,
+  "timings_s": {
+    "e1_main": 13.75,
+    "e2_fixed_k": 0.3,
+    "e3_bayes_vs_map": 1.19,
+    "e4_sweeps": 2.75,
+    "e5_eig_vs_voi": 0.35,
+    "e6_adaptivity": 0.23,
+    "e7_mc_validation": 0.66,
+    "e8_eig_threshold": 0.67,
+    "e9_misspecification": 5.1
+  },
+  "python": "3.14.5",
+  "numpy": "2.4.5",
+  "matplotlib": "3.10.9",
+  "config_changes": [
+    {
+      "experiment": "E3",
+      "change": "misdiagnosis_loss[d]['D3'] *= gamma for d != D3",
+      "grid": [
+        0.25,
+        3.0,
+        45
+      ]
+    },
+    {
+      "experiment": "E4",
+      "change": "all costs *= alpha",
+      "grid": [
+        0.0,
+        3.0,
+        61
+      ]
+    },
+    {
+      "experiment": "E4",
+      "change": "condition_priors D3 = q, others rescaled",
+      "grid": [
+        0.02,
+        0.8,
+        40
+      ]
+    },
+    {
+      "experiment": "E4",
+      "change": "tests.T3.cost = c",
+      "grid": [
+        0.0,
+        8.0,
+        41
+      ]
+    },
+    {
+      "experiment": "E9a",
+      "change": "WORLD p_tj -> 0.5 + lambda (p_tj - 0.5); agent keeps JSON",
+      "grid": [
+        0.3,
+        1.12,
+        42
+      ]
+    },
+    {
+      "experiment": "E9b",
+      "change": "WORLD prior D3 = q (others rescaled); agent keeps JSON",
+      "grid": [
+        0.05,
+        0.6,
+        45
+      ]
+    },
+    {
+      "experiment": "E9c",
+      "change": "AGENT p_tj = (k+1)/(n+2), k ~ Bin(n, p_tj); world = JSON",
+      "grid": [
+        3,
+        5,
+        10,
+        20,
+        50,
+        100,
+        300,
+        1000
+      ],
+      "replicates": 100,
+      "numpy_seed": 2026
+    }
+  ]
+}

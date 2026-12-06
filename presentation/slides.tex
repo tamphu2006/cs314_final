@@ -1,0 +1,522 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algpseudocode}
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------- style
+\usetheme{default}
+\definecolor{ink}{HTML}{14213D}
+\definecolor{dpblue}{HTML}{257DE0}
+\definecolor{voiorange}{HTML}{F47230}
+\definecolor{eiggreen}{HTML}{00A383}
+\definecolor{muted}{HTML}{6B7280}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{normal text}{fg=ink!90!black}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamerfont{title}{series=\bfseries,size=\LARGE}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=ink,fg=white}
+\setbeamercolor{block body}{bg=ink!6}
+\setbeamercolor{block title alerted}{bg=voiorange,fg=white}
+\setbeamercolor{block body alerted}{bg=voiorange!8}
+\setbeamertemplate{itemize items}{\color{ink}$\bullet$}
+\setbeamertemplate{footline}{%
+  \hfill{\color{muted}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1.2em}\vspace{0.8em}}
+
+\newcommand{\VOI}{\mathrm{VOI}}
+\newcommand{\NetVOI}{\mathrm{NetVOI}}
+\newcommand{\EIG}{\mathrm{EIG}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\take}[1]{\par\medskip{\color{voiorange}\bfseries #1}}
+
+\title{Which Medical Test Should Be Ordered Next?}
+\subtitle{Bayesian Sequential Decision-Making for Cost-Aware Medical Diagnosis}
+\author{Tran Thi Tam Phu (240164)}
+\institute{CS 314, Fall 2026 --- Final Project}
+\date{December 2026}
+
+\begin{document}
+
+% ================================================================ 1
+\begin{frame}
+  \titlepage
+  \note{Today: how to decide, one step at a time, which medical test to order next, when tests
+  cost money and diagnostic errors are not all equally bad.}
+\end{frame}
+
+% ================================================================ 2
+\begin{frame}{The problem}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \small
+      \begin{tabular}{lcccc}
+        \toprule
+        Test & cost $c_i$ & $p_{i1}$ & $p_{i2}$ & $p_{i3}$\\
+        \midrule
+        $T_1$ & 1.50 & 0.86 & 0.20 & 0.18\\
+        $T_2$ & 2.00 & 0.22 & 0.89 & 0.35\\
+        $T_3$ & 4.00 & 0.25 & 0.30 & 0.94\\
+        $T_4$ & 0.45 & 0.72 & 0.50 & 0.40\\
+        $T_5$ & 0.15 & 0.56 & 0.47 & 0.44\\
+        \bottomrule
+      \end{tabular}
+      \par\medskip
+      \begin{tabular}{lccc}
+        \toprule
+        $L(d,D_j)$ & $D_1$ & $D_2$ & $D_3$\\
+        \midrule
+        $d=D_1$ & 0 & 15 & \textbf{26}\\
+        $d=D_2$ & 12 & 0 & \textbf{26}\\
+        $d=D_3$ & 18 & 18 & 0\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{itemize}
+        \item 3 conditions, prior $\pi=(0.5,0.3,0.2)$
+        \item 5 binary tests, $p_{ij}=P(T_i{=}1\mid D_j)$, each at most once
+        \item Results independent given the condition
+        \item Loss is \textbf{asymmetric}: missing $D_3$ costs 26
+        \item The agent sees only test results, never the true condition
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Synthetic environment from environment.json. The key feature is the asymmetric loss:
+  missing D3 is the most expensive mistake.}
+\end{frame}
+
+% ================================================================ 3
+\begin{frame}{What makes a policy good?}
+  At every step the agent chooses: \textbf{order another test}, or \textbf{diagnose} (and stop).
+  \[
+    \mathcal{L}(\delta)=\mathbb{E}\Big[\underbrace{\textstyle\sum_{i\in\text{ordered}} c_i}_{\text{test cost}}
+    \;+\;\underbrace{L(d_\delta,\theta)}_{\text{diagnostic loss}}\Big]
+  \]
+  \begin{itemize}
+    \item Expectation over the condition $\theta\sim\pi$ and the test outcomes
+    \item Accuracy and number of tests are reported, but \textbf{not optimised}:
+          accuracy treats every error as equally bad
+  \end{itemize}
+  \vfill
+  \begin{block}{Question}
+    How should an agent choose tests sequentially when both test costs and asymmetric
+    diagnostic losses matter?
+  \end{block}
+  \note{Cost and loss are in the same units, so we simply add them. A policy is good if this
+  expected total is small.}
+\end{frame}
+
+% ================================================================ 4
+\begin{frame}{Step 1: update the belief}
+  Likelihood of one result: \ $\ell_{ij}(y)=p_{ij}$ if positive, $1-p_{ij}$ if negative.
+  \[
+    b_E(j)=P(D_j\mid E)=\frac{\pi_j\prod_{(i,y)\in E}\ell_{ij}(y)}{\sum_k\pi_k\prod_{(i,y)\in E}\ell_{ik}(y)}
+    \qquad
+    P(T_i{=}1\mid E)=\sum_j b_E(j)\,p_{ij}
+  \]
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{Example: $T_1$ positive}\par\smallskip
+      $b\propto(0.5\cdot0.86,\ 0.3\cdot0.20,\ 0.2\cdot0.18)$\\
+      $\phantom{b}=(0.43,\ 0.06,\ 0.036)$\\
+      $\Rightarrow b=(0.818,\ 0.114,\ 0.068)$\par\smallskip
+      Predictive: $P(T_1{=}1)=0.526$
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Only 243 states}
+        A product does not depend on order, so a state is
+        $\{\text{not done},0,1\}^5$: $3^5=243$ states.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \note{Multiply prior by likelihoods and normalise. The predictive gives the weight of each branch
+  when we value a test before ordering it. Because there are only 243 states, we can solve
+  everything exactly later.}
+\end{frame}
+
+% ================================================================ 5
+\begin{frame}{Step 2: what to diagnose if we stop now}
+  \[
+    R(d\mid E)=\sum_j L(d,D_j)\,b_E(j),\qquad B(E)=\min_d R(d\mid E),\qquad d^*(E)=\argmin_d R(d\mid E)
+  \]
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{At the prior}\par\smallskip
+      $R(D_1)=0.3\cdot15+0.2\cdot26=\mathbf{9.7}$\\
+      $R(D_2)=0.5\cdot12+0.2\cdot26=11.2$\\
+      $R(D_3)=0.5\cdot18+0.3\cdot18=14.4$\par\smallskip
+      Diagnose immediately: $D_1$, expected loss $9.7$
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Bayes action $\neq$ MAP}
+        $b=(0.45,\,0.20,\,0.35)$ gives $R=(12.1,\,14.5,\,11.7)$.\\[2pt]
+        MAP picks $D_1$ (most probable).\\
+        Bayes action picks $D_3$: missing $D_3$ is expensive.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \note{R is the expected loss of each diagnosis; B is the price of stopping now. The Bayes action
+  minimises expected loss, so it can differ from the most probable condition.}
+\end{frame}
+
+% ================================================================ 6
+\begin{frame}{Step 3: how much is a test worth?}
+  Same template: \emph{value now} $-$ \emph{expected value after seeing the result}.
+  \[
+    \EIG(E,T_i)=H(b_E)-\sum_y P(T_i{=}y\mid E)\,H(b_{E\cup(i,y)})
+  \]
+  \[
+    \VOI(E,T_i)=B(E)-\sum_y P(T_i{=}y\mid E)\,B(E\cup(i,y)),\qquad
+    \NetVOI=\VOI-c_i
+  \]
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+     & measures & ignores\\
+    \midrule
+    {\color{eiggreen}\textbf{EIG}} & uncertainty reduction (bits) & test cost and loss\\
+    {\color{voiorange}\textbf{VOI}} & reduction in expected loss (same units as cost) & ---\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \note{EIG uses entropy as the yardstick, VOI uses the Bayes risk. Because VOI is in the same
+  units as cost, we can subtract the price of the test.}
+\end{frame}
+
+% ================================================================ 7
+\begin{frame}{Test values at the prior}
+  \begin{center}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    Test & cost & EIG (bits) & VOI & NetVOI & $P(\text{decision changes})$ & $Q^*$ (DP)\\
+    \midrule
+    $T_1$ & 1.50 & \textbf{0.353} & 2.760 & \textbf{+1.260} & 0.474 & \textbf{7.392}\\
+    $T_2$ & 2.00 & 0.275 & 2.685 & +0.685 & 0.447 & 8.108\\
+    $T_3$ & 4.00 & 0.237 & 2.368 & {\color{voiorange}$-1.632$} & 0.403 & 9.766\\
+    $T_4$ & 0.45 & 0.055 & 0.570 & +0.120 & 0.410 & 7.710\\
+    $T_5$ & 0.15 & 0.008 & {\color{voiorange}0.000} & $-0.150$ & 0.000 & 7.517\\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+  \begin{itemize}
+    \item $T_3$: third-highest EIG, but its VOI does not cover its cost
+    \item $T_5$: positive EIG, \textbf{zero} VOI
+    \item $Q^*$: optimal expected loss if that test is ordered first
+  \end{itemize}
+  \note{Both criteria agree on T1 first. They disagree on T3 and T5: informative is not the same
+  as worth buying.}
+\end{frame}
+
+% ================================================================ 8
+\begin{frame}{Informative is not the same as useful}
+  \begin{block}{Lemma}
+    $\EIG\ge0$ and $\VOI\ge0$. If the optimal diagnosis is the same for both outcomes of $T_i$,
+    then $\VOI(E,T_i)=0$, even when $\EIG(E,T_i)>0$.
+  \end{block}
+  \medskip
+  \textbf{Example: $T_5$ at the prior}\par\smallskip
+  \begin{center}\small
+  \begin{tabular}{lccc}
+    \toprule
+    & belief $b$ & $R(D_1),R(D_2),R(D_3)$ & diagnosis\\
+    \midrule
+    now & $(0.50,0.30,0.20)$ & $(9.70,\ 11.2,\ 14.4)$ & $D_1$\\
+    $T_5{+}$ (0.509) & $(0.55,0.28,0.17)$ & $(8.65,\ 11.1,\ 14.9)$ & $D_1$\\
+    $T_5{-}$ (0.491) & $(0.45,0.32,0.23)$ & $(10.79,\ 11.3,\ 13.9)$ & $D_1$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  $\VOI=9.70-(0.509\cdot8.65+0.491\cdot10.79)=0$, \ while $\EIG=0.008$ bits.
+  \take{A test is useful only if it can change the decision.}
+  \note{The belief moves, so there is information, but the decision stays D1 either way, so the
+  expected loss does not change.}
+\end{frame}
+
+% ================================================================ 9
+\begin{frame}{Policies: one shared stopping rule}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{algorithmic}[1]
+        \State $E\gets\emptyset$
+        \Loop
+          \If{no test left \textbf{or} $\max_i \NetVOI(E,T_i)\le 0$}
+            \State \Return $d^*(E)=\argmin_d R(d\mid E)$
+          \EndIf
+          \State select $T_i$ \Comment{Random $|$ EIG $|$ NetVOI}
+          \State observe $y$; \ $E\gets E\cup\{(i,y)\}$
+        \EndLoop
+      \end{algorithmic}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}
+        \item \textbf{Stop check} (same for all): is any test worth its price?
+        \item \textbf{Selection} (differs): Random, $\argmax\EIG$, or $\argmax\NetVOI$
+        \item Baselines: \emph{Immediate} (never test); \emph{fixed-$k$} (exactly $k=1,2,3$ tests)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \take{Policies differ only in which test they pick: a fair comparison.}
+  \note{Before choosing a test, every policy first asks whether it should stop. This isolates the
+  effect of the selection criterion.}
+\end{frame}
+
+% ================================================================ 10
+\begin{frame}{A subtle consequence for EIG + VOI-stop}
+  The stop check and the selection step are separate. Example with $c_{T_3}=8$, after $T_1{-}$:
+  \begin{center}
+  \begin{tabular}{lcccl}
+    \toprule
+    Test & cost & EIG & NetVOI & \\
+    \midrule
+    $T_2$ & 2.00 & 0.280 & \textbf{+2.15} & $\leftarrow$ stop check: continue\\
+    $T_3$ & 8.00 & \textbf{0.320} & {\color{voiorange}$-2.50$} & $\leftarrow$ EIG selects this\\
+    $T_4$ & 0.45 & 0.031 & +0.14 & \\
+    $T_5$ & 0.15 & 0.004 & $-0.15$ & \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item EIG orders $T_3$ with probability 0.474 \emph{whatever it costs}: loss 9.625 vs 7.419 for NetVOI
+    \item Kept on purpose: it isolates the effect of the selection criterion.
+          Restricting EIG to tests with positive NetVOI would make it a hybrid rule.
+  \end{itemize}
+  \note{At the JSON costs this never happens; it appears when T3 becomes expensive.}
+\end{frame}
+
+% ================================================================ 11
+\begin{frame}{The optimal policy: dynamic programming}
+  \[
+    V^*(E)=\min\Big\{\underbrace{B(E)}_{\text{diagnose now}},\
+    \min_i\ \underbrace{c_i+\sum_y P(T_i{=}y\mid E)\,V^*(E\cup(i,y))}_{Q^*(E,T_i):\ \text{test, then continue optimally}}\Big\}
+  \]
+  \begin{center}
+  \begin{tabular}{ll}
+    \toprule
+    Value of ordering $T_i$ & \\
+    \midrule
+    Greedy NetVOI & $c_i+\sum_y P(y)\,\mathbf{B}(\text{next})$ \quad (must stop after)\\
+    DP & $c_i+\sum_y P(y)\,\mathbf{V^*}(\text{next})$ \quad (may keep testing)\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Solved backwards over the 243 states in milliseconds
+    \item At the root: $V^*=Q^*(T_1)=1.5+0.526\cdot3.490+0.474\cdot8.558=\mathbf{7.392}$
+    \item Budgeted version ($\le k$ tests) gives the optimum for fixed budgets
+  \end{itemize}
+  \note{The only difference between greedy and DP is B versus V-star for the next state. That is
+  exactly the one-step versus full lookahead.}
+\end{frame}
+
+% ================================================================ 12
+\begin{frame}{Evaluation: exact, then simulated}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Exact.} Fix the true condition $D_j$; each test is then a coin with $p_{ij}$.
+      Walk the policy's decision tree:
+      \[
+        W_j=\begin{cases}L(d,D_j) & \text{diagnose } d\\
+        c_i+p_{ij}W_j^{+}+(1-p_{ij})W_j^{-} & \text{test } T_i\end{cases}
+      \]
+      $\mathcal{L}=\sum_j\pi_jW_j$. \ Example ``$T_1$, then diagnose'':\\
+      $W=(3.18,\,4.50,\,27.50)\Rightarrow\mathcal L=8.44$
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Monte Carlo.} $10^5$ patients per policy through the provided
+      \texttt{DiagnosticEnv}, observations only.
+      \begin{itemize}
+        \item Same patients for every policy (\texttt{reset(condition=...)})
+        \item 5 seeds $\times$ 20{,}000 patients
+        \item $z=(\text{MC}-\text{exact})/\text{SE}$
+      \end{itemize}
+      \smallskip
+      All 14 policies: $|z|\le1.43$
+    \end{column}
+  \end{columns}
+  \note{The exact evaluator works for any policy, not only DP. Simulation is an independent check
+  that runs on the real environment.}
+\end{frame}
+
+% ================================================================ 13
+\begin{frame}{Main result}
+  \begin{center}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccc|cc}
+    \toprule
+    & \multicolumn{4}{c|}{Exact expectation} & \multicolumn{2}{c}{Monte Carlo ($10^5$)}\\
+    Policy & Total loss & Accuracy & \# tests & Test cost & Loss $\pm$ 95\% CI & $z$\\
+    \midrule
+    Immediate & 9.700 & 0.500 & 0.00 & 0.00 & $9.707\pm0.065$ & $+0.22$\\
+    Random + VOI-stop & 8.986 & 0.748 & 2.59 & 4.37 & $8.996\pm0.053$ & $+0.38$\\
+    EIG + VOI-stop & 7.729 & 0.752 & 1.47 & 3.40 & $7.693\pm0.052$ & $-1.37$\\
+    NetVOI + VOI-stop & 7.419 & 0.750 & 1.47 & 2.45 & $7.413\pm0.057$ & $-0.20$\\
+    \textbf{DP (optimal)} & \textbf{7.392} & \textbf{0.777} & 1.76 & 2.91 & $7.369\pm0.056$ & $-0.80$\\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+  \begin{itemize}
+    \item NetVOI is within \textbf{0.027} of optimal
+    \item EIG has similar accuracy but spends more on tests (3.40 vs 2.45)
+  \end{itemize}
+  \note{DP is best, greedy NetVOI is almost optimal, EIG pays for informative-but-useless tests.}
+\end{frame}
+
+% ================================================================ 14
+\begin{frame}{Main result: where the loss comes from}
+  \centering
+  \includegraphics[width=\textwidth]{fig1_main_comparison.png}
+  \take{Same number of tests and accuracy; EIG simply buys the more expensive ones.}
+  \note{Dark part is misdiagnosis loss, light part is test cost. Dots are Monte Carlo estimates.}
+\end{frame}
+
+% ================================================================ 15
+\begin{frame}{More tests are not better}
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig3_fixed_k.png}
+  \begin{itemize}
+    \item Accuracy keeps rising with $k$, expected loss does not
+    \item EIG with $k=3$: 11.619, \textbf{worse than not testing} (9.700)
+    \item DP reaches 7.419 with at most two tests
+  \end{itemize}
+  \note{Fixed-k separates test selection from the stopping decision.}
+\end{frame}
+
+% ================================================================ 16
+\begin{frame}{Why DP slightly beats greedy NetVOI}
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig8_policy_trees.png}
+  \begin{itemize}\small
+    \item After $\{T_1{-},T_2{-}\}$ (prob.\ 0.188) every test has negative NetVOI: greedy stops
+    \item DP orders cheap $T_4$; if positive, $T_3$ becomes worth it: $Q^*(T_4)=7.629<B=7.772$
+    \item A two-step benefit that one-step NetVOI cannot see; regret only 0.027
+  \end{itemize}
+  \note{T4 alone never changes the diagnosis, so its VOI is zero; its value only appears through
+  the test it may lead to.}
+\end{frame}
+
+% ================================================================ 17
+\begin{frame}{Cost sensitivity}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth]{cost_sensitivity.png}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \small
+      \textbf{Top:} all costs $\times\alpha$.\\
+      Testing stops being worth it for $\alpha\ge1.95$.\par\medskip
+      \textbf{Bottom:} only $c_{T_3}$ varies.\\
+      EIG keeps ordering $T_3$ (probability 0.474) whatever it costs; DP stops using it above
+      $\approx4.6$.\par\medskip
+      {\color{voiorange}\bfseries A cost-blind criterion pays more and more.}
+    \end{column}
+  \end{columns}
+  \note{A cost-blind selection criterion pays more and more as the informative test gets more
+  expensive.}
+\end{frame}
+
+% ================================================================ 18
+\begin{frame}{Discussion and limitations}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{What we learned}
+      \begin{itemize}
+        \item Reducing uncertainty $\neq$ improving the decision
+        \item NetVOI is nearly optimal here; its only gap is two-step value
+        \item More testing raises accuracy but can raise total loss
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Limitations}
+      \begin{itemize}
+        \item One condition per patient; tests independent given the condition
+        \item Prior, likelihoods, costs and losses assumed known
+        \item Population average: DP loss for $D_3$ patients is 16.71 vs 10.74 for EIG
+        \item Exact DP only because there are 243 states
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{If the model is wrong, VOI can be misleading. The objective averages over the prior, so it
+  does not guarantee the best loss for each condition.}
+\end{frame}
+
+% ================================================================ 19
+\begin{frame}{Conclusion}
+  \begin{block}{}
+    \Large The question is not \emph{``Which test is most informative?''}\\[4pt]
+    but \emph{``Which test can improve the decision enough to justify its cost?''}
+  \end{block}
+  \bigskip
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}\centering
+      {\Huge\color{dpblue}\textbf{7.392}}\\[2pt]\small optimal (DP) vs 9.700 immediate
+    \end{column}
+    \begin{column}{0.32\textwidth}\centering
+      {\Huge\color{voiorange}\textbf{+0.027}}\\[2pt]\small regret of greedy NetVOI
+    \end{column}
+    \begin{column}{0.32\textwidth}\centering
+      {\Huge\color{eiggreen}\textbf{+0.337}}\\[2pt]\small regret of greedy EIG
+    \end{column}
+  \end{columns}
+  \bigskip
+  \centering\small\color{muted}
+  Reproduce: \texttt{python run\_all.py} (about 25 s) \quad
+  \texttt{python -m unittest discover -s tests} (16 tests)
+  \note{Thank you; happy to take questions.}
+\end{frame}
+
+% ================================================================ 20
+\begin{frame}
+  \centering\vfill
+  {\Huge\bfseries Thank you}\\[10pt]
+  {\Large Questions?}
+  \vfill
+\end{frame}
+
+% ================================================================ backup
+\appendix
+
+\begin{frame}{Backup: loss by true condition}
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig2_per_condition.png}
+  \begin{itemize}
+    \item Expected loss averages over the prior: DP is best overall but not for $D_3$ patients
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: Monte Carlo validation}
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig9_exact_vs_mc.png}
+  \begin{itemize}
+    \item DP: SD per patient 9.08, so SE $=9.08/\sqrt{10^5}=0.029$ and 95\% CI $\approx\pm0.056$
+    \item The CI is wider than the DP--NetVOI gap (0.027): only exact evaluation can separate them
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: where $V^*=7.392$ comes from}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    State & DP action & $V^*$\\
+    \midrule
+    $\{T_1{+}\}$ & diagnose $D_1$ & $B=3.490$\\
+    $\{T_1{-},T_2{+}\}$ & diagnose $D_2$ & $B=5.856$\\
+    $\{T_1{-},T_2{-},T_4{-}\}$ & diagnose $D_3$ & $B=5.547$\\
+    $\{T_1{-},T_2{-},T_4{+}\}$ & order $T_3$ & $4+0.566\cdot4.607+0.434\cdot4.969=8.764$\\
+    $\{T_1{-},T_2{-}\}$ & order $T_4$ & $0.45+0.507\cdot8.764+0.493\cdot5.547=7.629$\\
+    $\{T_1{-}\}$ & order $T_2$ & $2+0.604\cdot5.856+0.396\cdot7.629=8.558$\\
+    root & order $T_1$ & $1.5+0.526\cdot3.490+0.474\cdot8.558=\mathbf{7.392}$\\
+    \bottomrule
+  \end{tabular}
+  \par\medskip
+  Each test node: cost $+$ predictive-weighted average of the children's $V^*$.
+\end{frame}
+
+\end{document}
