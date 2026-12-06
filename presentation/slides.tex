@@ -1,10 +1,16 @@
 \documentclass[aspectratio=169,11pt]{beamer}
+% Step-by-step reveals: every \pause, <2->, uncoverenv adds one click.
+% For a printable version with one page per slide, use:
+% \documentclass[aspectratio=169,11pt,handout]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{algpseudocode}
 \graphicspath{{figures/}}
+% To print speaker notes next to each slide, uncomment the two lines below:
+% \usepackage{pgfpages}
+% \setbeameroption{show notes on second screen=right}
 
 % ---------------------------------------------------------------- style
 \usetheme{default}
@@ -47,14 +53,13 @@
 % ================================================================ 1
 \begin{frame}
   \titlepage
-  \note{Today: how to decide, one step at a time, which medical test to order next, when tests
-  cost money and diagnostic errors are not all equally bad.}
+  \note{[0:20] Hello, I am Tam Phu. My project asks a simple question: which medical test should be ordered next? Thread for the whole talk: is the best test the most informative one, or the one that is worth its cost?}
 \end{frame}
 
 % ================================================================ 2
 \begin{frame}{The problem}
   \begin{columns}[T]
-    \begin{column}{0.58\textwidth}
+    \begin{column}{0.56\textwidth}
       \small
       \begin{tabular}{lcccc}
         \toprule
@@ -68,6 +73,7 @@
         \bottomrule
       \end{tabular}
       \par\medskip
+      \begin{uncoverenv}<2->
       \begin{tabular}{lccc}
         \toprule
         $L(d,D_j)$ & $D_1$ & $D_2$ & $D_3$\\
@@ -77,117 +83,116 @@
         $d=D_3$ & 18 & 18 & 0\\
         \bottomrule
       \end{tabular}
+      \end{uncoverenv}
     \end{column}
-    \begin{column}{0.4\textwidth}
+    \begin{column}{0.42\textwidth}
       \begin{itemize}
         \item 3 conditions, prior $\pi=(0.5,0.3,0.2)$
-        \item 5 binary tests, $p_{ij}=P(T_i{=}1\mid D_j)$, each at most once
-        \item Results independent given the condition
-        \item Loss is \textbf{asymmetric}: missing $D_3$ costs 26
-        \item The agent sees only test results, never the true condition
+        \item 5 priced tests, each at most once
+        \item<2-> Missing $D_3$ costs \textbf{26}
       \end{itemize}
     \end{column}
   \end{columns}
-  \note{Synthetic environment from environment.json. The key feature is the asymmetric loss:
-  missing D3 is the most expensive mistake.}
+  \note{[1:30] HOOK: Imagine you are a doctor. A patient has one of three conditions; prior 0.5, 0.3, 0.2. You can order up to five tests, each costs something, each at most once. The table shows how often each test is positive for each condition; results are independent given the condition. (click) The second table is the price of a wrong diagnosis. Point at 26: missing D3 is the worst mistake; calling a D1 patient D3 costs 18. The agent only sees test results, never the true condition.}
 \end{frame}
 
 % ================================================================ 3
 \begin{frame}{What makes a policy good?}
-  At every step the agent chooses: \textbf{order another test}, or \textbf{diagnose} (and stop).
+  After each result: \textbf{order another test}, or \textbf{diagnose} and stop.
   \[
     \mathcal{L}(\delta)=\mathbb{E}\Big[\underbrace{\textstyle\sum_{i\in\text{ordered}} c_i}_{\text{test cost}}
     \;+\;\underbrace{L(d_\delta,\theta)}_{\text{diagnostic loss}}\Big]
   \]
   \begin{itemize}
-    \item Expectation over the condition $\theta\sim\pi$ and the test outcomes
-    \item Accuracy and number of tests are reported, but \textbf{not optimised}:
-          accuracy treats every error as equally bad
+    \item<2-> Accuracy is reported, \textbf{not optimised}: it treats every error as equally bad
   \end{itemize}
   \vfill
+  \begin{uncoverenv}<3->
   \begin{block}{Question}
     How should an agent choose tests sequentially when both test costs and asymmetric
-    diagnostic losses matter?
+    losses matter?
   \end{block}
-  \note{Cost and loss are in the same units, so we simply add them. A policy is good if this
-  expected total is small.}
+  \end{uncoverenv}
+  \note{[1:10] After every result the same choice: order another test, or stop and diagnose. A policy is good if test cost plus diagnostic loss is small on average; they are in the same units, so we just add them. (click) Accuracy is reported but not optimised, because it treats every error as equally bad. (click) The question. TRANSITION: To decide, the agent needs three things: what it believes now, what it would do if it stopped, and what a test is worth.}
 \end{frame}
 
 % ================================================================ 4
 \begin{frame}{Step 1: update the belief}
-  Likelihood of one result: \ $\ell_{ij}(y)=p_{ij}$ if positive, $1-p_{ij}$ if negative.
   \[
-    b_E(j)=P(D_j\mid E)=\frac{\pi_j\prod_{(i,y)\in E}\ell_{ij}(y)}{\sum_k\pi_k\prod_{(i,y)\in E}\ell_{ik}(y)}
-    \qquad
-    P(T_i{=}1\mid E)=\sum_j b_E(j)\,p_{ij}
+    b_E(j)=P(D_j\mid E)\;\propto\;\pi_j\prod_{(i,y)\in E}\ell_{ij}(y),
+    \qquad \ell_{ij}(y)=\begin{cases}p_{ij} & +\\ 1-p_{ij} & -\end{cases}
   \]
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
+      \begin{uncoverenv}<2->
       \textbf{Example: $T_1$ positive}\par\smallskip
       $b\propto(0.5\cdot0.86,\ 0.3\cdot0.20,\ 0.2\cdot0.18)$\\
-      $\phantom{b}=(0.43,\ 0.06,\ 0.036)$\\
       $\Rightarrow b=(0.818,\ 0.114,\ 0.068)$\par\smallskip
-      Predictive: $P(T_1{=}1)=0.526$
+      Before ordering: $P(T_1{=}1)=\sum_j\pi_jp_{1j}=0.526$
+      \end{uncoverenv}
     \end{column}
     \begin{column}{0.42\textwidth}
+      \begin{uncoverenv}<3->
       \begin{block}{Only 243 states}
-        A product does not depend on order, so a state is
-        $\{\text{not done},0,1\}^5$: $3^5=243$ states.
+        Order does not matter, so a state is $\{\text{not done},0,1\}^5$: $3^5=243$.
       \end{block}
+      \end{uncoverenv}
     \end{column}
   \end{columns}
-  \note{Multiply prior by likelihoods and normalise. The predictive gives the weight of each branch
-  when we value a test before ordering it. Because there are only 243 states, we can solve
-  everything exactly later.}
+  \note{[1:00] First, the belief: multiply the prior by the likelihood of each observed result, then normalise. (click) Example: T1 positive; D1 jumps from 0.5 to 0.82. The predictive, 0.526, is the chance T1 comes back positive before we order it; it weights the two branches when we value a test. (click) Because this is a product, order does not matter: only 243 states. Remember that number, it makes the exact solution possible later.}
 \end{frame}
 
 % ================================================================ 5
 \begin{frame}{Step 2: what to diagnose if we stop now}
   \[
-    R(d\mid E)=\sum_j L(d,D_j)\,b_E(j),\qquad B(E)=\min_d R(d\mid E),\qquad d^*(E)=\argmin_d R(d\mid E)
+    R(d\mid E)=\sum_j L(d,D_j)\,b_E(j),\qquad B(E)=\min_d R(d\mid E)
   \]
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.46\textwidth}
       \textbf{At the prior}\par\smallskip
       $R(D_1)=0.3\cdot15+0.2\cdot26=\mathbf{9.7}$\\
       $R(D_2)=0.5\cdot12+0.2\cdot26=11.2$\\
       $R(D_3)=0.5\cdot18+0.3\cdot18=14.4$\par\smallskip
-      Diagnose immediately: $D_1$, expected loss $9.7$
+      Diagnose now: $D_1$, loss $9.7$
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.5\textwidth}
+      \begin{uncoverenv}<2->
       \begin{alertblock}{Bayes action $\neq$ MAP}
-        $b=(0.45,\,0.20,\,0.35)$ gives $R=(12.1,\,14.5,\,11.7)$.\\[2pt]
-        MAP picks $D_1$ (most probable).\\
-        Bayes action picks $D_3$: missing $D_3$ is expensive.
+        $b=(0.45,\,0.20,\,0.35)$\\[2pt]
+        MAP picks $D_1$ (most probable)\\
+        $R=(12.1,\,14.5,\,\mathbf{11.7})$: Bayes picks $D_3$
       \end{alertblock}
+      \end{uncoverenv}
     \end{column}
   \end{columns}
-  \note{R is the expected loss of each diagnosis; B is the price of stopping now. The Bayes action
-  minimises expected loss, so it can differ from the most probable condition.}
+  \note{[1:15] Second, if we stop now, what do we diagnose? Average the loss of each diagnosis over the belief. At the prior, D1 costs 9.7 on average, the cheapest, so diagnosing immediately means D1 at 9.7. (click) This is not the same as picking the most probable condition. With belief 0.45, 0.20, 0.35, MAP says D1. But D1 misses D3 35 percent of the time at 26 each, total 12.1; D3 is wrong more often but each error costs only 18, total 11.7. So the Bayes action is D3.}
 \end{frame}
 
 % ================================================================ 6
 \begin{frame}{Step 3: how much is a test worth?}
-  Same template: \emph{value now} $-$ \emph{expected value after seeing the result}.
+  Same template: \emph{value now} $-$ \emph{expected value after the result}.
   \[
     \EIG(E,T_i)=H(b_E)-\sum_y P(T_i{=}y\mid E)\,H(b_{E\cup(i,y)})
   \]
+  \begin{uncoverenv}<2->
   \[
     \VOI(E,T_i)=B(E)-\sum_y P(T_i{=}y\mid E)\,B(E\cup(i,y)),\qquad
     \NetVOI=\VOI-c_i
   \]
+  \end{uncoverenv}
+  \begin{uncoverenv}<3->
   \begin{center}
   \begin{tabular}{lll}
     \toprule
      & measures & ignores\\
     \midrule
-    {\color{eiggreen}\textbf{EIG}} & uncertainty reduction (bits) & test cost and loss\\
-    {\color{voiorange}\textbf{VOI}} & reduction in expected loss (same units as cost) & ---\\
+    {\color{eiggreen}\textbf{EIG}} & uncertainty reduction (bits) & cost and loss\\
+    {\color{voiorange}\textbf{VOI}} & expected-loss reduction (same units as cost) & ---\\
     \bottomrule
   \end{tabular}
   \end{center}
-  \note{EIG uses entropy as the yardstick, VOI uses the Bayes risk. Because VOI is in the same
-  units as cost, we can subtract the price of the test.}
+  \end{uncoverenv}
+  \note{[1:00] Third, what is a test worth? Both criteria use the same template: value now minus expected value after seeing the result. EIG uses entropy, so it measures uncertainty in bits. (click) VOI uses the stopping price B, so it measures expected loss, in the same units as cost, and we can subtract the price: NetVOI. (click) Summary: EIG ignores cost and loss; VOI does not.}
 \end{frame}
 
 % ================================================================ 7
@@ -206,22 +211,22 @@
     \bottomrule
   \end{tabular}}
   \end{center}
+  {\small\color{muted} $Q^*$: optimal expected loss if that test is ordered first.}
   \begin{itemize}
-    \item $T_3$: third-highest EIG, but its VOI does not cover its cost
-    \item $T_5$: positive EIG, \textbf{zero} VOI
-    \item $Q^*$: optimal expected loss if that test is ordered first
+    \item<2-> $T_3$: informative, but not worth its price
+    \item<3-> $T_5$: positive EIG, \textbf{zero} VOI
   \end{itemize}
-  \note{Both criteria agree on T1 first. They disagree on T3 and T5: informative is not the same
-  as worth buying.}
+  \note{[1:00] At the prior, both criteria agree that T1 is the best first test. (click) But look at T3: third-most informative, yet its VOI does not cover its price of 4. (click) And T5: it has some information, but its VOI is exactly zero. Why zero? Next slide.}
 \end{frame}
 
 % ================================================================ 8
 \begin{frame}{Informative is not the same as useful}
   \begin{block}{Lemma}
-    $\EIG\ge0$ and $\VOI\ge0$. If the optimal diagnosis is the same for both outcomes of $T_i$,
+    If the optimal diagnosis is the same for both outcomes of $T_i$,
     then $\VOI(E,T_i)=0$, even when $\EIG(E,T_i)>0$.
   \end{block}
   \medskip
+  \begin{uncoverenv}<2->
   \textbf{Example: $T_5$ at the prior}\par\smallskip
   \begin{center}\small
   \begin{tabular}{lccc}
@@ -235,9 +240,9 @@
   \end{tabular}
   \end{center}
   $\VOI=9.70-(0.509\cdot8.65+0.491\cdot10.79)=0$, \ while $\EIG=0.008$ bits.
-  \take{A test is useful only if it can change the decision.}
-  \note{The belief moves, so there is information, but the decision stays D1 either way, so the
-  expected loss does not change.}
+  \end{uncoverenv}
+  \only<3->{\take{A test is useful only if it can change the decision.}}
+  \note{[1:15] SLOW DOWN, key idea. Read the lemma. (click) T5 at the prior: whether it is positive or negative, the best diagnosis stays D1. The belief moves, so there is information. But the decision does not change, so the expected loss does not change: VOI is zero. (click) A test is useful only if it can change what I will do. TRANSITION: So we have two ways to value a test. Which one makes a better doctor? To find out, I set up a fair contest.}
 \end{frame}
 
 % ================================================================ 9
@@ -257,20 +262,19 @@
     \end{column}
     \begin{column}{0.45\textwidth}
       \begin{itemize}
-        \item \textbf{Stop check} (same for all): is any test worth its price?
-        \item \textbf{Selection} (differs): Random, $\argmax\EIG$, or $\argmax\NetVOI$
-        \item Baselines: \emph{Immediate} (never test); \emph{fixed-$k$} (exactly $k=1,2,3$ tests)
+        \item<2-> \textbf{Stop check}, same for all: is any test worth its price?
+        \item<2-> \textbf{Selection} differs: Random, EIG or NetVOI
+        \item<3-> Baselines: \emph{Immediate}; \emph{fixed-$k$} ($k=1,2,3$)
       \end{itemize}
     \end{column}
   \end{columns}
-  \take{Policies differ only in which test they pick: a fair comparison.}
-  \note{Before choosing a test, every policy first asks whether it should stop. This isolates the
-  effect of the selection criterion.}
+  \only<3->{\take{Policies differ only in which test they pick: a fair comparison.}}
+  \note{[1:15] Rules of the contest. (click) Before choosing anything, every policy asks the same question: is any test worth its price? If not, stop and give the Bayes diagnosis. This shared stopping rule was the instructor's suggestion, and it means policies differ only in which test they pick: random, highest EIG, or highest NetVOI. (click) Baselines: diagnose immediately, and fixed-k, exactly k tests.}
 \end{frame}
 
 % ================================================================ 10
 \begin{frame}{A subtle consequence for EIG + VOI-stop}
-  The stop check and the selection step are separate. Example with $c_{T_3}=8$, after $T_1{-}$:
+  With $c_{T_3}=8$, after $T_1{-}$:
   \begin{center}
   \begin{tabular}{lcccl}
     \toprule
@@ -284,19 +288,19 @@
   \end{tabular}
   \end{center}
   \begin{itemize}
-    \item EIG orders $T_3$ with probability 0.474 \emph{whatever it costs}: loss 9.625 vs 7.419 for NetVOI
-    \item Kept on purpose: it isolates the effect of the selection criterion.
-          Restricting EIG to tests with positive NetVOI would make it a hybrid rule.
+    \item<2-> EIG orders $T_3$ whatever it costs: loss 9.625 vs 7.419 for NetVOI
+    \item<3-> Kept on purpose: it isolates the selection criterion
   \end{itemize}
-  \note{At the JSON costs this never happens; it appears when T3 becomes expensive.}
+  \note{[0:50] Quickly, one honest caveat. The stop check and the selection are separate. If T3 costs 8, after T1 negative the stop check continues because T2 is worth it, but EIG then picks T3, which is not. (click) EIG keeps ordering T3 whatever it costs. At the JSON costs this never happens. (click) I keep it on purpose: restricting EIG to worthwhile tests would turn it into a VOI rule.}
 \end{frame}
 
 % ================================================================ 11
 \begin{frame}{The optimal policy: dynamic programming}
   \[
     V^*(E)=\min\Big\{\underbrace{B(E)}_{\text{diagnose now}},\
-    \min_i\ \underbrace{c_i+\sum_y P(T_i{=}y\mid E)\,V^*(E\cup(i,y))}_{Q^*(E,T_i):\ \text{test, then continue optimally}}\Big\}
+    \min_i\ \underbrace{c_i+\sum_y P(T_i{=}y\mid E)\,V^*(E\cup(i,y))}_{\text{test, then continue optimally}}\Big\}
   \]
+  \begin{uncoverenv}<2->
   \begin{center}
   \begin{tabular}{ll}
     \toprule
@@ -307,42 +311,35 @@
     \bottomrule
   \end{tabular}
   \end{center}
-  \begin{itemize}
-    \item Solved backwards over the 243 states in milliseconds
-    \item At the root: $V^*=Q^*(T_1)=1.5+0.526\cdot3.490+0.474\cdot8.558=\mathbf{7.392}$
-    \item Budgeted version ($\le k$ tests) gives the optimum for fixed budgets
-  \end{itemize}
-  \note{The only difference between greedy and DP is B versus V-star for the next state. That is
-  exactly the one-step versus full lookahead.}
+  \end{uncoverenv}
+  \begin{uncoverenv}<3->
+  Solved exactly over the 243 states. At the root:\\
+  $V^*=1.5+0.526\cdot3.490+0.474\cdot8.558=\mathbf{7.392}$ \ (order $T_1$)
+  \end{uncoverenv}
+  \note{[1:20] The referee: dynamic programming. At every state, compare stopping, B, with ordering a test and then continuing optimally. (click) The only difference from greedy NetVOI is one letter: greedy values the next state with B, as if it must stop; DP uses V-star, it may keep testing. (click) With 243 states this solves exactly in milliseconds. At the root DP orders T1, and its expected loss is 7.392. A budgeted version, at most k tests, gives the optimum for fixed budgets.}
 \end{frame}
 
 % ================================================================ 12
 \begin{frame}{Evaluation: exact, then simulated}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
-      \textbf{Exact.} Fix the true condition $D_j$; each test is then a coin with $p_{ij}$.
-      Walk the policy's decision tree:
+      \textbf{Exact.} Fix the truth $D_j$: each test is a coin $p_{ij}$.
       \[
         W_j=\begin{cases}L(d,D_j) & \text{diagnose } d\\
         c_i+p_{ij}W_j^{+}+(1-p_{ij})W_j^{-} & \text{test } T_i\end{cases}
       \]
-      $\mathcal{L}=\sum_j\pi_jW_j$. \ Example ``$T_1$, then diagnose'':\\
-      $W=(3.18,\,4.50,\,27.50)\Rightarrow\mathcal L=8.44$
+      $\mathcal{L}=\sum_j\pi_jW_j$ \quad e.g.\ ``$T_1$, then diagnose'' $=8.44$
     \end{column}
-    \begin{column}{0.47\textwidth}
-      \textbf{Monte Carlo.} $10^5$ patients per policy through the provided
-      \texttt{DiagnosticEnv}, observations only.
-      \begin{itemize}
-        \item Same patients for every policy (\texttt{reset(condition=...)})
-        \item 5 seeds $\times$ 20{,}000 patients
-        \item $z=(\text{MC}-\text{exact})/\text{SE}$
-      \end{itemize}
-      \smallskip
-      All 14 policies: $|z|\le1.43$
+    \begin{column}{0.46\textwidth}
+      \begin{uncoverenv}<2->
+      \textbf{Monte Carlo.} $10^5$ patients per policy in the provided environment, observations only,
+      same patients for every policy.\par\medskip
+      $z=(\text{MC}-\text{exact})/\text{SE}$:\\
+      all 14 policies $|z|\le1.43$
+      \end{uncoverenv}
     \end{column}
   \end{columns}
-  \note{The exact evaluator works for any policy, not only DP. Simulation is an independent check
-  that runs on the real environment.}
+  \note{[1:00] The scoreboard. Exact: fix the true condition, then each test is just a coin; walk the policy's tree and average over the prior. Example: T1 then diagnose gives 8.44, because it always misses D3. This works for any policy. (click) Then an independent check: 100 thousand simulated patients through the provided environment, using observations only, same patients for every policy. All 14 policies agree, z at most 1.43. TRANSITION: Now we have players, a referee and an exact scoreboard. Who wins?}
 \end{frame}
 
 % ================================================================ 13
@@ -363,18 +360,18 @@
   \end{tabular}}
   \end{center}
   \begin{itemize}
-    \item NetVOI is within \textbf{0.027} of optimal
-    \item EIG has similar accuracy but spends more on tests (3.40 vs 2.45)
+    \item<2-> NetVOI is within \textbf{0.027} of optimal
+    \item<3-> EIG: same accuracy, but spends more on tests (3.40 vs 2.45)
   \end{itemize}
-  \note{DP is best, greedy NetVOI is almost optimal, EIG pays for informative-but-useless tests.}
+  \note{[1:00] Here is the scoreboard. Immediate diagnosis 9.7, random testing 8.99. (click) DP is best at 7.392, and greedy NetVOI is only 0.027 behind. (click) EIG is 0.337 behind, with the same accuracy, because it spends more on tests. Simulation agrees with every exact number.}
 \end{frame}
 
 % ================================================================ 14
 \begin{frame}{Main result: where the loss comes from}
   \centering
   \includegraphics[width=\textwidth]{fig1_main_comparison.png}
-  \take{Same number of tests and accuracy; EIG simply buys the more expensive ones.}
-  \note{Dark part is misdiagnosis loss, light part is test cost. Dots are Monte Carlo estimates.}
+  \only<2->{\take{Same number of tests and accuracy; EIG simply buys the more expensive ones.}}
+  \note{[0:45] Dark is misdiagnosis loss, light is test cost; dots are simulation. (click) EIG and NetVOI order the same number of tests with the same accuracy, but EIG buys the more expensive ones. Information without a price tag.}
 \end{frame}
 
 % ================================================================ 15
@@ -382,11 +379,11 @@
   \centering
   \includegraphics[width=0.85\textwidth]{fig3_fixed_k.png}
   \begin{itemize}
-    \item Accuracy keeps rising with $k$, expected loss does not
-    \item EIG with $k=3$: 11.619, \textbf{worse than not testing} (9.700)
-    \item DP reaches 7.419 with at most two tests
+    \item<2-> Accuracy keeps rising with $k$; expected loss does not
+    \item<3-> EIG with $k=3$: 11.62, \textbf{worse than not testing} (9.70)
+    \item<4-> DP reaches 7.42 with at most two tests
   \end{itemize}
-  \note{Fixed-k separates test selection from the stopping decision.}
+  \note{[1:00] Does more testing help? (click) Right: accuracy keeps rising with k. Left: loss does not. (click) EIG with three tests is worse than not testing at all, 11.6 versus 9.7, because it buys T3. (click) DP gets to 7.42 with at most two tests. More information is not automatically better.}
 \end{frame}
 
 % ================================================================ 16
@@ -394,12 +391,11 @@
   \centering
   \includegraphics[width=0.78\textwidth]{fig8_policy_trees.png}
   \begin{itemize}\small
-    \item After $\{T_1{-},T_2{-}\}$ (prob.\ 0.188) every test has negative NetVOI: greedy stops
-    \item DP orders cheap $T_4$; if positive, $T_3$ becomes worth it: $Q^*(T_4)=7.629<B=7.772$
-    \item A two-step benefit that one-step NetVOI cannot see; regret only 0.027
+    \item<2-> After $\{T_1{-},T_2{-}\}$ every test has negative NetVOI: greedy stops
+    \item<3-> DP orders cheap $T_4$; if positive, $T_3$ becomes worth it
+    \item<4-> A two-step benefit; this state has probability 0.188, so regret is only 0.027
   \end{itemize}
-  \note{T4 alone never changes the diagnosis, so its VOI is zero; its value only appears through
-  the test it may lead to.}
+  \note{[1:15] Why is NetVOI not perfect? (click) POINT at the bold box on the left. After T1 and T2 both negative, every single test has negative NetVOI, so greedy stops. (click) DP, on the right, orders the cheap T4: alone it never changes the diagnosis, but if it is positive, the expensive T3 becomes worth it. Q-star of T4 is 7.629, below the stopping price 7.772. (click) A two-step benefit that a one-step rule cannot see. This state happens 19 percent of the time, so the gap is only 0.027.}
 \end{frame}
 
 % ================================================================ 17
@@ -410,16 +406,18 @@
     \end{column}
     \begin{column}{0.32\textwidth}
       \small
+      \begin{uncoverenv}<2->
       \textbf{Top:} all costs $\times\alpha$.\\
-      Testing stops being worth it for $\alpha\ge1.95$.\par\medskip
+      No test is worth it for $\alpha\ge1.95$.\par\medskip
+      \end{uncoverenv}
+      \begin{uncoverenv}<3->
       \textbf{Bottom:} only $c_{T_3}$ varies.\\
-      EIG keeps ordering $T_3$ (probability 0.474) whatever it costs; DP stops using it above
-      $\approx4.6$.\par\medskip
+      EIG keeps ordering $T_3$; DP stops above $\approx4.6$.\par\medskip
       {\color{voiorange}\bfseries A cost-blind criterion pays more and more.}
+      \end{uncoverenv}
     \end{column}
   \end{columns}
-  \note{A cost-blind selection criterion pays more and more as the informative test gets more
-  expensive.}
+  \note{[1:00] When does it break? (click) Top: scale all costs; beyond about 1.95 times, no test is worth it and everyone diagnoses immediately. (click) Bottom: only T3's price changes. Right panel: EIG keeps ordering T3 with probability 0.47 whatever it costs, so its regret grows; DP stops using T3 above about 4.6. A cost-blind criterion pays more and more.}
 \end{frame}
 
 % ================================================================ 18
@@ -428,23 +426,24 @@
     \begin{column}{0.48\textwidth}
       \textbf{What we learned}
       \begin{itemize}
-        \item Reducing uncertainty $\neq$ improving the decision
-        \item NetVOI is nearly optimal here; its only gap is two-step value
-        \item More testing raises accuracy but can raise total loss
+        \item Less uncertainty $\neq$ a better decision
+        \item NetVOI is nearly optimal; it misses only two-step value
+        \item More tests: higher accuracy, possibly higher loss
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
+      \begin{uncoverenv}<2->
       \textbf{Limitations}
       \begin{itemize}
-        \item One condition per patient; tests independent given the condition
-        \item Prior, likelihoods, costs and losses assumed known
-        \item Population average: DP loss for $D_3$ patients is 16.71 vs 10.74 for EIG
+        \item Tests independent given one condition
+        \item Parameters assumed known
+        \item Population average: $D_3$ patients do worse under DP
         \item Exact DP only because there are 243 states
       \end{itemize}
+      \end{uncoverenv}
     \end{column}
   \end{columns}
-  \note{If the model is wrong, VOI can be misleading. The objective averages over the prior, so it
-  does not guarantee the best loss for each condition.}
+  \note{[1:00] Three lessons: reducing uncertainty is not improving the decision; NetVOI is nearly optimal here, missing only two-step value; and more tests can raise accuracy while raising total loss. (click) Limitations, honestly: one condition per patient and tests independent given it; if two tests measure the same marker, the evidence is double-counted. Parameters are assumed known; if the model is wrong, VOI can mislead. The objective is a population average: DP's loss for D3 patients is 16.7 versus 10.7 for EIG. And exact DP only works because there are 243 states.}
 \end{frame}
 
 % ================================================================ 19
@@ -454,6 +453,7 @@
     but \emph{``Which test can improve the decision enough to justify its cost?''}
   \end{block}
   \bigskip
+  \begin{uncoverenv}<2->
   \begin{columns}[T]
     \begin{column}{0.32\textwidth}\centering
       {\Huge\color{dpblue}\textbf{7.392}}\\[2pt]\small optimal (DP) vs 9.700 immediate
@@ -469,7 +469,8 @@
   \centering\small\color{muted}
   Reproduce: \texttt{python run\_all.py} (about 25 s) \quad
   \texttt{python -m unittest discover -s tests} (16 tests)
-  \note{Thank you; happy to take questions.}
+  \end{uncoverenv}
+  \note{[0:50] Back to the opening question. The question is not which test is most informative, but which test can improve my decision enough to justify its cost. (click) Optimal loss 7.392 versus 9.7 for diagnosing immediately; greedy NetVOI within 0.027; EIG 0.337 behind. Everything is reproduced by one script. Thank you.}
 \end{frame}
 
 % ================================================================ 20
@@ -478,6 +479,7 @@
   {\Huge\bfseries Thank you}\\[10pt]
   {\Large Questions?}
   \vfill
+  \note{Q and A. Backups: loss by condition (D3 sacrificed), Monte Carlo validation (why exact is needed), where 7.392 comes from.}
 \end{frame}
 
 % ================================================================ backup
@@ -489,6 +491,7 @@
   \begin{itemize}
     \item Expected loss averages over the prior: DP is best overall but not for $D_3$ patients
   \end{itemize}
+  \note{If asked about fairness across conditions: DP loss for D3 patients is 16.7 versus 10.7 for EIG, because D3 is only 20 percent of patients. A per-condition constraint or risk-averse objective would change this.}
 \end{frame}
 
 \begin{frame}{Backup: Monte Carlo validation}
@@ -498,6 +501,7 @@
     \item DP: SD per patient 9.08, so SE $=9.08/\sqrt{10^5}=0.029$ and 95\% CI $\approx\pm0.056$
     \item The CI is wider than the DP--NetVOI gap (0.027): only exact evaluation can separate them
   \end{itemize}
+  \note{If asked why both exact and simulation: exact is the answer but relies on my formulas; simulation runs the real environment with observations only. They agree, and exact shows gaps smaller than simulation noise.}
 \end{frame}
 
 \begin{frame}{Backup: where $V^*=7.392$ comes from}
@@ -517,6 +521,7 @@
   \end{tabular}
   \par\medskip
   Each test node: cost $+$ predictive-weighted average of the children's $V^*$.
+  \note{Read bottom-up: stopping nodes have V-star equal to B; each test node adds its cost to the predictive-weighted average of its children.}
 \end{frame}
 
 \end{document}
